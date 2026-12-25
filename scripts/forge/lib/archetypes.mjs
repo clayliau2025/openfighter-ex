@@ -202,9 +202,9 @@ export function buildAssistManifest(id, packId, name, enName) {
       crossoverTitle: '合體大進擊', crossoverBonusDamage: 60, cooldownTicks: 336, enterTicks: 6, exitTicks: 8,
       hurtbox: { w: 34, h: 50 },
       moves: [
-        move(0, 'N/↓', { name: '衝撞', kind: 'melee', roleTag: 'Strike', startupTicks: 9, damage: 46, hitboxLocal: { x: 6, y: 14, w: 56, h: 40 }, onHit: 'stand', vxPerTick: 5 }),
-        move(1, '→', { name: '飛撲', kind: 'melee', roleTag: 'Mixup', startupTicks: 11, damage: 52, hitboxLocal: { x: 6, y: 18, w: 60, h: 44 }, onHit: 'launch', launch: { vx: 3.2, vy: 5.2 }, vxPerTick: 6.4 }),
-        move(2, '←', { name: '頂天跳', kind: 'antiair', roleTag: 'Anti-Air', startupTicks: 8, damage: 48, hitboxLocal: { x: 0, y: 36, w: 52, h: 72 }, onHit: 'launch', launch: { vx: 2, vy: 6.4 } }),
+        move(0, 'N/↓', { name: '衝撞', kind: 'melee', roleTag: 'Strike', startupTicks: 9, damage: 46, hitboxLocal: { x: 6, y: 14, w: 56, h: 40 }, onHit: 'stand', activeTicks: 14, spawnOffsetX: 6, vxPerTick: 7.5 }),
+        move(1, '→', { name: '飛撲', kind: 'melee', roleTag: 'Mixup', startupTicks: 11, damage: 52, hitboxLocal: { x: 6, y: 18, w: 60, h: 44 }, onHit: 'launch', launch: { vx: 3.2, vy: 5.2 }, activeTicks: 12, spawnOffsetX: 8, vxPerTick: 7 }),
+        move(2, '←', { name: '頂天跳', kind: 'antiair', roleTag: 'Anti-Air', startupTicks: 8, damage: 48, hitboxLocal: { x: -14, y: 30, w: 70, h: 108 }, spawnOffsetX: 30, onHit: 'launch', launch: { vx: 2, vy: 6.4 } }),
       ],
     },
     uiMeta: {
