@@ -1,0 +1,464 @@
+{
+  "packSchemaVersion": 1,
+  "id": "volt",
+  "packId": "starter",
+  "name": "Volt",
+  "enName": "VOLT",
+  "archetype": "zoner",
+  "bio": {
+    "role": "遠程型",
+    "story": "把自家工坊的發電機改成拳套的發明家。每場比賽都是一次實測。",
+    "vsTaunt": "「站好，我要記錄數據。」",
+    "winQuotes": {
+      "default": "「實驗成功，謝謝配合。」"
+    },
+    "highlights": [
+      "快慢電球",
+      "雙重電球",
+      "長距離電拳"
+    ]
+  },
+  "stats": {
+    "hp": 995,
+    "guardMax": 790,
+    "meterMult": 1.02,
+    "mobility": {
+      "walkFwd": 2.2,
+      "walkBack": 1.8,
+      "dashFwd": {
+        "ticks": 21,
+        "dist": 118
+      }
+    }
+  },
+  "scaling": {
+    "dmgMult": 1,
+    "guardMult": 1,
+    "reachMult": 1
+  },
+  "moves": {
+    "M5": {
+      "name": "電磁拋投",
+      "throwBoxExtension": 37,
+      "throwImpactTick": 24
+    },
+    "M6": {
+      "disabled": false,
+      "name": "雷球",
+      "kind": "P",
+      "level": "H",
+      "startup": 14,
+      "active": 3,
+      "recovery": 26,
+      "damage": 74,
+      "reach": 70,
+      "blockAdv": -5,
+      "projectileDsl": {
+        "spawnTick": 14,
+        "exSpawnTicks": [
+          14,
+          21
+        ],
+        "kind": "volt_shot",
+        "tags": [
+          "pellet"
+        ],
+        "cap": 2,
+        "offsetX": 40,
+        "offsetY": 50,
+        "variants": {
+          "L": {
+            "vx": 3.6,
+            "width": 32,
+            "height": 30,
+            "durability": 1,
+            "lifeTicks": 150,
+            "damage": 64
+          },
+          "M": {
+            "vx": 6.6,
+            "width": 32,
+            "height": 30,
+            "durability": 1,
+            "lifeTicks": 100,
+            "damage": 74
+          },
+          "H": {
+            "vx": 9.6,
+            "width": 32,
+            "height": 30,
+            "durability": 1,
+            "lifeTicks": 80,
+            "damage": 76
+          },
+          "EX": {
+            "vx": 9.4,
+            "width": 36,
+            "height": 34,
+            "durability": 2,
+            "lifeTicks": 100,
+            "damage": 52,
+            "launch": {
+              "vx": 4,
+              "vy": 4
+            },
+            "onHit": "knockdown"
+          }
+        }
+      }
+    },
+    "M7": {
+      "disabled": false,
+      "name": "升壓鉤拳",
+      "kind": "DP",
+      "level": "H",
+      "startup": 7,
+      "active": 7,
+      "recovery": 30,
+      "damage": 84,
+      "maxDamage": 84,
+      "hits": [
+        84
+      ],
+      "hitTicks": [
+        7
+      ],
+      "nonFinalHitstun": [],
+      "chip": 12,
+      "guardDamage": 80,
+      "reach": 66,
+      "blockAdv": -22,
+      "blockstun": 13,
+      "onHit": "launch",
+      "cancelWindow": [
+        7,
+        14
+      ],
+      "invuln": {
+        "flags": [
+          "strike"
+        ],
+        "ticks": [
+          1,
+          6
+        ],
+        "exTicks": [
+          1,
+          9
+        ],
+        "throwInvuln": true
+      },
+      "onTickFx": [
+        {
+          "tick": 7,
+          "sfx": "spin_whoosh"
+        },
+        {
+          "tick": 8,
+          "vfxClipId": "volt_impact",
+          "offsetX": 34,
+          "offsetY": 120,
+          "scale": 0.7
+        }
+      ]
+    },
+    "M8": {
+      "disabled": false,
+      "name": "短路突進",
+      "kind": "R",
+      "level": "H",
+      "startup": 13,
+      "active": 13,
+      "recovery": 20,
+      "damage": 74,
+      "maxDamage": 74,
+      "hits": [
+        33,
+        41
+      ],
+      "hitTicks": [
+        13,
+        20
+      ],
+      "nonFinalHitstun": [
+        18
+      ],
+      "chip": 10,
+      "guardDamage": 70,
+      "reach": 94,
+      "blockAdv": -8,
+      "blockstun": 13,
+      "onHit": "knockdown",
+      "cancelWindow": [
+        13,
+        26
+      ],
+      "launch": {
+        "vx": 5.5,
+        "vy": 3.5
+      },
+      "onTickFx": [
+        {
+          "tick": 3,
+          "sfx": "dash"
+        }
+      ]
+    },
+    "M9": {
+      "disabled": false,
+      "name": "磁場重拳",
+      "kind": "R",
+      "level": "H",
+      "startup": 15,
+      "active": 8,
+      "recovery": 19,
+      "damage": 70,
+      "maxDamage": 70,
+      "hits": [
+        70
+      ],
+      "hitTicks": [
+        15
+      ],
+      "nonFinalHitstun": [],
+      "chip": 10,
+      "guardDamage": 67,
+      "reach": 92,
+      "blockAdv": -6,
+      "blockstun": 13,
+      "onHit": "groundBounce",
+      "cancelWindow": [
+        15,
+        23
+      ],
+      "onTickFx": [
+        {
+          "tick": 5,
+          "vxSet": 2.4
+        },
+        {
+          "tick": 15,
+          "vxSet": 0,
+          "sfx": "spin_whoosh"
+        },
+        {
+          "tick": 15,
+          "vfxClipId": "volt_impact",
+          "offsetX": 66,
+          "scale": 0.8,
+          "shake": 2
+        }
+      ]
+    },
+    "M10": {
+      "disabled": false,
+      "name": "過載雷暴",
+      "kind": "S",
+      "level": "H",
+      "startup": 9,
+      "active": 34,
+      "recovery": 36,
+      "damage": 268,
+      "maxDamage": 268,
+      "hits": [
+        40,
+        44,
+        48,
+        52,
+        84
+      ],
+      "hitTicks": [
+        9,
+        16,
+        23,
+        30,
+        37
+      ],
+      "nonFinalHitstun": [
+        18,
+        18,
+        18,
+        18
+      ],
+      "chip": 38,
+      "guardDamage": 255,
+      "reach": 116,
+      "blockAdv": -18,
+      "blockstun": 13,
+      "onHit": "hardKnockdown",
+      "cancelWindow": [
+        9,
+        43
+      ],
+      "launch": {
+        "vx": 5.5,
+        "vy": 6
+      },
+      "onTickFx": [
+        {
+          "tick": 2,
+          "vxSet": 4.5
+        },
+        {
+          "tick": 12,
+          "vxSet": 1
+        },
+        {
+          "tick": 34,
+          "vxSet": 0
+        },
+        {
+          "tick": 9,
+          "vfxClipId": "volt_impact",
+          "offsetX": 56,
+          "scale": 1
+        },
+        {
+          "tick": 23,
+          "vfxClipId": "volt_impact",
+          "offsetX": 72,
+          "scale": 1.3,
+          "shake": 4
+        },
+        {
+          "tick": 37,
+          "vfxClipId": "volt_impact",
+          "offsetX": 76,
+          "scale": 2,
+          "shake": 9
+        }
+      ]
+    },
+    "M11": {
+      "name": "接地重摔",
+      "damage": 98,
+      "maxDamage": 98,
+      "hits": [
+        98
+      ],
+      "throwBoxExtension": 40,
+      "throwImpactTick": 28
+    },
+    "M12": {
+      "name": "絕緣反擊"
+    },
+    "M13": {
+      "disabled": false,
+      "name": "導電踢",
+      "kind": "R",
+      "level": "H",
+      "startup": 13,
+      "active": 8,
+      "recovery": 20,
+      "damage": 74,
+      "maxDamage": 74,
+      "hits": [
+        74
+      ],
+      "hitTicks": [
+        13
+      ],
+      "nonFinalHitstun": [],
+      "chip": 10,
+      "guardDamage": 70,
+      "reach": 100,
+      "blockAdv": -7,
+      "blockstun": 13,
+      "onHit": "wallBounce",
+      "cancelWindow": [
+        13,
+        21
+      ],
+      "onTickFx": [
+        {
+          "tick": 4,
+          "vxSet": 2.8
+        },
+        {
+          "tick": 14,
+          "vxSet": 0
+        }
+      ]
+    },
+    "M14P": {
+      "disabled": false,
+      "name": "放電長拳",
+      "kind": "R",
+      "level": "H",
+      "startup": 15,
+      "active": 8,
+      "recovery": 23,
+      "damage": 76,
+      "maxDamage": 76,
+      "hits": [
+        76
+      ],
+      "hitTicks": [
+        15
+      ],
+      "nonFinalHitstun": [],
+      "chip": 11,
+      "guardDamage": 72,
+      "reach": 116,
+      "blockAdv": -9,
+      "blockstun": 13,
+      "onHit": "knockdown",
+      "cancelWindow": [
+        15,
+        23
+      ],
+      "launch": {
+        "vx": 6,
+        "vy": 3.5
+      },
+      "onTickFx": [
+        {
+          "tick": 14,
+          "vfxClipId": "volt_impact",
+          "offsetX": 92,
+          "scale": 0.9,
+          "shake": 3
+        }
+      ]
+    },
+    "M14K": {
+      "disabled": false,
+      "name": "蓄電飛身拳",
+      "kind": "R",
+      "level": "H",
+      "startup": 14,
+      "active": 9,
+      "recovery": 20,
+      "damage": 78,
+      "maxDamage": 78,
+      "hits": [
+        78
+      ],
+      "hitTicks": [
+        14
+      ],
+      "nonFinalHitstun": [],
+      "chip": 11,
+      "guardDamage": 74,
+      "reach": 102,
+      "blockAdv": -8,
+      "blockstun": 13,
+      "onHit": "launch",
+      "cancelWindow": [
+        14,
+        23
+      ],
+      "motionDisplacement": {
+        "startTick": 4,
+        "endTick": 18,
+        "dxPerTick": 3.6
+      }
+    }
+  },
+  "superSpec": {
+    "mode": "action"
+  },
+  "audio": {
+    "stingerSfx": "ui_confirm"
+  }
+}

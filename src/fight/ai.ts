@@ -602,9 +602,11 @@ export class FightAI {
           policy.cmdThrowMove &&
           dist <= 78 &&
           !snap.oppWakeupProtected &&
-          (snap.oppState === 'GUARD_STAND' || snap.oppState === 'GUARD_CROUCH') &&
           this.throwCooldownTicks === 0 &&
-          this.rand() < 0.42
+          (snap.oppState === 'GUARD_STAND' || snap.oppState === 'GUARD_CROUCH'
+            ? this.rand() < 0.42
+            : // Grapplers also walk up and grab, rarely on easy
+              policy.archetype === 'grappler' && isActionableGround(snap.oppState) && this.rand() < profile.throwChance * 3)
         ) {
           this.actionCooldown = this.pickCooldown(profile) + 10;
           this.throwCooldownTicks = 80;

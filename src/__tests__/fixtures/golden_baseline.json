@@ -54,14 +54,14 @@
       "8b9a5f7cd294"
     ],
     "test_grappler vs test_trickster": [
-      "7287bf97ca2b",
-      "39d4f01378bb",
-      "e781dc689593",
-      "f6302e19d565",
-      "ba0d754e147a",
-      "215c95551047",
-      "f9941c1d5e86",
-      "c06df1af6037"
+      "bd6b7327ae56",
+      "75da73db3773",
+      "e419d2304d88",
+      "3b69f1531df3",
+      "9efb57915bcb",
+      "e9ae89eb15de",
+      "10c3436ecfe9",
+      "e727a7c2fc64"
     ],
     "test_trickster vs test_shoto": [
       "12013a96bbac",
@@ -74,14 +74,14 @@
       "95586fe6604d"
     ],
     "test_boss vs test_grappler": [
-      "9baf6d6437cd",
-      "22598aee0ed2",
-      "28e356a443c8",
-      "d2ae262a58dc",
-      "a21481cffe4a",
-      "6c805359fb80",
-      "81059f3534c7",
-      "311d153eb0de"
+      "ace2d678aa33",
+      "9c9beed28cd0",
+      "7bb04a102733",
+      "252c7dce775a",
+      "eb7cdb08a82f",
+      "59ef4d79e7d7",
+      "3ae30a61e89b",
+      "12aa8ef07d2a"
     ],
     "test_cinematic vs test_cinematic": [
       "3d0c90744bf1",

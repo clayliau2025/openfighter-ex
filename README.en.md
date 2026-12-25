@@ -8,7 +8,18 @@ An open-source 2.5D pixel fighting game engine. You add fighters, stages and ass
 
 ![Gameplay](docs/images/gameplay.gif)
 
-> **Early version.** It comes with one fighter, Kai, and one temporary stage. There are no assists or background music yet. The game interface is in Traditional Chinese. Gamepad and touch controls are not fully tested.
+> **Early version.** It comes with four fighters and one temporary stage. There are no assists or background music yet. The game interface is in Traditional Chinese. Gamepad and touch controls are not fully tested.
+
+## Fighters
+
+![Kai, Nova, Volt and Titan](docs/images/roster.png)
+
+| Fighter | Type | Style |
+| :-- | :-- | :-- |
+| Kai | All-rounder | Good at any range, best for a first game |
+| Nova | Rushdown | Fastest on foot, with an overhead kick to open guards |
+| Volt | Zoner | Mixes slow and fast shots, up to two on screen |
+| Titan | Grappler | Strongest throws and a charge that absorbs one hit |
 
 ## Play
 

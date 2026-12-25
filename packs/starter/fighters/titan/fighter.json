@@ -1,0 +1,451 @@
+{
+  "packSchemaVersion": 1,
+  "id": "titan",
+  "packId": "starter",
+  "name": "Titan",
+  "enName": "TITAN",
+  "archetype": "grappler",
+  "bio": {
+    "role": "摔角型",
+    "story": "白天在鍊鐵廠工作，晚上上擂台。說話不多，抱起人來很實在。",
+    "vsTaunt": "「抓到你，就結束了。」",
+    "winQuotes": {
+      "default": "「站得起來嗎？拉你一把。」"
+    },
+    "highlights": [
+      "摔技最痛",
+      "硬吃一下照衝",
+      "體力最厚"
+    ]
+  },
+  "stats": {
+    "hp": 1080,
+    "guardMax": 870,
+    "meterMult": 0.98,
+    "mobility": {
+      "walkFwd": 1.95,
+      "walkBack": 1.55,
+      "dashFwd": {
+        "ticks": 23,
+        "dist": 116
+      }
+    }
+  },
+  "scaling": {
+    "dmgMult": 1,
+    "guardMult": 1,
+    "reachMult": 1
+  },
+  "moves": {
+    "M5": {
+      "name": "鐵臂摔",
+      "throwBoxExtension": 41,
+      "throwImpactTick": 24
+    },
+    "M6": {
+      "disabled": false,
+      "name": "震地波",
+      "kind": "P",
+      "level": "H",
+      "startup": 17,
+      "active": 3,
+      "recovery": 27,
+      "damage": 68,
+      "reach": 70,
+      "blockAdv": -5,
+      "projectileDsl": {
+        "spawnTick": 17,
+        "exSpawnTicks": [
+          17
+        ],
+        "kind": "titan_shot",
+        "tags": [
+          "pellet"
+        ],
+        "cap": 1,
+        "offsetX": 46,
+        "offsetY": 26,
+        "variants": {
+          "L": {
+            "vx": 3.8,
+            "width": 46,
+            "height": 40,
+            "durability": 1,
+            "lifeTicks": 60,
+            "damage": 60
+          },
+          "M": {
+            "vx": 4.8,
+            "width": 46,
+            "height": 40,
+            "durability": 1,
+            "lifeTicks": 60,
+            "damage": 68
+          },
+          "H": {
+            "vx": 5.8,
+            "width": 46,
+            "height": 40,
+            "durability": 1,
+            "lifeTicks": 60,
+            "damage": 74
+          },
+          "EX": {
+            "vx": 6.8,
+            "width": 58,
+            "height": 50,
+            "durability": 2,
+            "lifeTicks": 80,
+            "damage": 98,
+            "onHit": "launch",
+            "launch": {
+              "vx": 2.5,
+              "vy": 6
+            }
+          }
+        }
+      }
+    },
+    "M7": {
+      "disabled": false,
+      "name": "破頂上鉤",
+      "kind": "DP",
+      "level": "H",
+      "startup": 7,
+      "active": 7,
+      "recovery": 30,
+      "damage": 94,
+      "maxDamage": 94,
+      "hits": [
+        94
+      ],
+      "hitTicks": [
+        7
+      ],
+      "nonFinalHitstun": [],
+      "chip": 13,
+      "guardDamage": 89,
+      "reach": 68,
+      "blockAdv": -22,
+      "blockstun": 13,
+      "onHit": "launch",
+      "cancelWindow": [
+        7,
+        14
+      ],
+      "invuln": {
+        "flags": [
+          "strike"
+        ],
+        "ticks": [
+          1,
+          6
+        ],
+        "exTicks": [
+          1,
+          9
+        ],
+        "throwInvuln": true
+      },
+      "onTickFx": [
+        {
+          "tick": 7,
+          "sfx": "spin_whoosh"
+        }
+      ]
+    },
+    "M8": {
+      "disabled": false,
+      "name": "蠻牛衝撞",
+      "kind": "R",
+      "level": "H",
+      "startup": 15,
+      "active": 13,
+      "recovery": 21,
+      "damage": 90,
+      "maxDamage": 90,
+      "hits": [
+        90
+      ],
+      "hitTicks": [
+        15
+      ],
+      "nonFinalHitstun": [],
+      "chip": 13,
+      "guardDamage": 86,
+      "reach": 98,
+      "blockAdv": -9,
+      "blockstun": 13,
+      "onHit": "knockdown",
+      "cancelWindow": [
+        15,
+        28
+      ],
+      "launch": {
+        "vx": 6,
+        "vy": 4
+      },
+      "armorHits": 1,
+      "armorWindow": [
+        5,
+        14
+      ],
+      "onTickFx": [
+        {
+          "tick": 3,
+          "sfx": "dash"
+        }
+      ]
+    },
+    "M9": {
+      "disabled": false,
+      "name": "迴旋鐵臂",
+      "kind": "R",
+      "level": "H",
+      "startup": 15,
+      "active": 9,
+      "recovery": 20,
+      "damage": 80,
+      "maxDamage": 80,
+      "hits": [
+        80
+      ],
+      "hitTicks": [
+        15
+      ],
+      "nonFinalHitstun": [],
+      "chip": 11,
+      "guardDamage": 76,
+      "reach": 92,
+      "blockAdv": -7,
+      "blockstun": 13,
+      "onHit": "groundBounce",
+      "cancelWindow": [
+        15,
+        24
+      ],
+      "onTickFx": [
+        {
+          "tick": 5,
+          "vxSet": 2.4
+        },
+        {
+          "tick": 15,
+          "vxSet": 0,
+          "sfx": "spin_whoosh",
+          "shake": 2
+        }
+      ]
+    },
+    "M10": {
+      "disabled": false,
+      "name": "熔爐崩山",
+      "kind": "S",
+      "level": "H",
+      "startup": 10,
+      "active": 34,
+      "recovery": 36,
+      "damage": 280,
+      "maxDamage": 280,
+      "hits": [
+        52,
+        58,
+        64,
+        106
+      ],
+      "hitTicks": [
+        10,
+        20,
+        30,
+        40
+      ],
+      "nonFinalHitstun": [
+        18,
+        18,
+        18
+      ],
+      "chip": 39,
+      "guardDamage": 266,
+      "reach": 112,
+      "blockAdv": -18,
+      "blockstun": 13,
+      "onHit": "hardKnockdown",
+      "cancelWindow": [
+        10,
+        44
+      ],
+      "armorHits": 1,
+      "armorWindow": [
+        1,
+        10
+      ],
+      "launch": {
+        "vx": 4.5,
+        "vy": 7
+      },
+      "onTickFx": [
+        {
+          "tick": 2,
+          "vxSet": 4.6
+        },
+        {
+          "tick": 14,
+          "vxSet": 1
+        },
+        {
+          "tick": 38,
+          "vxSet": 0
+        },
+        {
+          "tick": 10,
+          "vfxClipId": "titan_impact",
+          "offsetX": 58,
+          "scale": 1.1,
+          "shake": 4
+        },
+        {
+          "tick": 30,
+          "vfxClipId": "titan_impact",
+          "offsetX": 68,
+          "scale": 1.3,
+          "shake": 5
+        },
+        {
+          "tick": 40,
+          "vfxClipId": "titan_impact",
+          "offsetX": 70,
+          "scale": 2.1,
+          "shake": 10
+        }
+      ]
+    },
+    "M11": {
+      "name": "鍛爐重摔",
+      "damage": 114,
+      "maxDamage": 114,
+      "hits": [
+        114
+      ],
+      "recovery": 30,
+      "throwBoxExtension": 44,
+      "throwImpactTick": 30
+    },
+    "M12": {
+      "name": "鐵壁反擊"
+    },
+    "M13": {
+      "disabled": false,
+      "name": "破門踢",
+      "kind": "R",
+      "level": "H",
+      "startup": 14,
+      "active": 8,
+      "recovery": 21,
+      "damage": 84,
+      "maxDamage": 84,
+      "hits": [
+        84
+      ],
+      "hitTicks": [
+        14
+      ],
+      "nonFinalHitstun": [],
+      "chip": 12,
+      "guardDamage": 80,
+      "reach": 98,
+      "blockAdv": -8,
+      "blockstun": 13,
+      "onHit": "wallBounce",
+      "cancelWindow": [
+        14,
+        22
+      ],
+      "onTickFx": [
+        {
+          "tick": 4,
+          "vxSet": 2.6
+        },
+        {
+          "tick": 15,
+          "vxSet": 0
+        }
+      ]
+    },
+    "M14P": {
+      "disabled": false,
+      "name": "重錘掌",
+      "kind": "R",
+      "level": "H",
+      "startup": 13,
+      "active": 8,
+      "recovery": 22,
+      "damage": 88,
+      "maxDamage": 88,
+      "hits": [
+        88
+      ],
+      "hitTicks": [
+        13
+      ],
+      "nonFinalHitstun": [],
+      "chip": 12,
+      "guardDamage": 84,
+      "reach": 100,
+      "blockAdv": -9,
+      "blockstun": 13,
+      "onHit": "knockdown",
+      "cancelWindow": [
+        13,
+        21
+      ],
+      "launch": {
+        "vx": 6,
+        "vy": 3.5
+      },
+      "motionDisplacement": {
+        "startTick": 4,
+        "endTick": 16,
+        "dxPerTick": 3.4
+      }
+    },
+    "M14K": {
+      "disabled": false,
+      "name": "墜石飛踢",
+      "kind": "R",
+      "level": "H",
+      "startup": 15,
+      "active": 9,
+      "recovery": 22,
+      "damage": 88,
+      "maxDamage": 88,
+      "hits": [
+        88
+      ],
+      "hitTicks": [
+        15
+      ],
+      "nonFinalHitstun": [],
+      "chip": 12,
+      "guardDamage": 84,
+      "reach": 100,
+      "blockAdv": -9,
+      "blockstun": 13,
+      "onHit": "launch",
+      "cancelWindow": [
+        15,
+        24
+      ],
+      "motionDisplacement": {
+        "startTick": 4,
+        "endTick": 18,
+        "dxPerTick": 3.2
+      }
+    }
+  },
+  "superSpec": {
+    "mode": "action"
+  },
+  "audio": {
+    "stingerSfx": "ui_confirm"
+  }
+}

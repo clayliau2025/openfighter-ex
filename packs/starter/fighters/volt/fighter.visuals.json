@@ -1,0 +1,569 @@
+{
+  "id": "volt",
+  "targetHeight": 174,
+  "portraitUrl": "./portrait.png",
+  "heroArtUrl": "./portrait.png",
+  "theme": {
+    "accent": "#facc15",
+    "bg1": "#0b4147",
+    "bg2": "#06181f",
+    "glow": "#facc1566"
+  },
+  "sheets": [
+    {
+      "id": "base",
+      "url": "./base.png",
+      "cols": 4,
+      "rows": 2,
+      "preKeyed": true,
+      "standRefCell": 0
+    },
+    {
+      "id": "attacks",
+      "url": "./attacks.png",
+      "cols": 4,
+      "rows": 2,
+      "preKeyed": true,
+      "standRefCell": 0,
+      "scaleFrom": "base"
+    },
+    {
+      "id": "specials",
+      "url": "./specials.png",
+      "cols": 4,
+      "rows": 2,
+      "preKeyed": true,
+      "standRefCell": 0,
+      "scaleFrom": "base"
+    },
+    {
+      "id": "throws",
+      "url": "./throws.png",
+      "cols": 4,
+      "rows": 2,
+      "preKeyed": true,
+      "standRefCell": 0,
+      "scaleFrom": "base"
+    }
+  ],
+  "frameMap": {
+    "IDLE": [
+      {
+        "sheetId": "base",
+        "index": 0
+      },
+      {
+        "sheetId": "base",
+        "index": 0
+      },
+      {
+        "sheetId": "base",
+        "index": 1
+      },
+      {
+        "sheetId": "base",
+        "index": 1
+      }
+    ],
+    "WALK_FWD": [
+      {
+        "sheetId": "base",
+        "index": 2
+      },
+      {
+        "sheetId": "base",
+        "index": 0
+      },
+      {
+        "sheetId": "base",
+        "index": 3
+      },
+      {
+        "sheetId": "base",
+        "index": 0
+      }
+    ],
+    "WALK_BACK": [
+      {
+        "sheetId": "base",
+        "index": 3
+      },
+      {
+        "sheetId": "base",
+        "index": 0
+      },
+      {
+        "sheetId": "base",
+        "index": 2
+      },
+      {
+        "sheetId": "base",
+        "index": 0
+      }
+    ],
+    "DASH_FWD": [
+      {
+        "sheetId": "specials",
+        "index": 3
+      }
+    ],
+    "DASH_BACK": [
+      {
+        "sheetId": "base",
+        "index": 5
+      }
+    ],
+    "PREJUMP": [
+      {
+        "sheetId": "base",
+        "index": 4
+      }
+    ],
+    "AIRBORNE": [
+      {
+        "sheetId": "base",
+        "index": 5
+      }
+    ],
+    "LANDING": [
+      {
+        "sheetId": "base",
+        "index": 4
+      }
+    ],
+    "CROUCH": [
+      {
+        "sheetId": "base",
+        "index": 4
+      }
+    ],
+    "GUARD_STAND": [
+      {
+        "sheetId": "base",
+        "index": 6
+      }
+    ],
+    "GUARD_CROUCH": [
+      {
+        "sheetId": "base",
+        "index": 4
+      }
+    ],
+    "GUARD_CRUSH": [
+      {
+        "sheetId": "base",
+        "index": 7
+      }
+    ],
+    "HITSTUN": [
+      {
+        "sheetId": "base",
+        "index": 7
+      }
+    ],
+    "TECH": [
+      {
+        "sheetId": "base",
+        "index": 6
+      }
+    ],
+    "KNOCKDOWN": [
+      {
+        "sheetId": "attacks",
+        "index": 7
+      }
+    ],
+    "WAKEUP": [
+      {
+        "sheetId": "attacks",
+        "index": 7
+      },
+      {
+        "sheetId": "base",
+        "index": 4
+      },
+      {
+        "sheetId": "base",
+        "index": 0
+      }
+    ],
+    "INTRO_POSE": [
+      {
+        "sheetId": "specials",
+        "index": 7
+      },
+      {
+        "sheetId": "base",
+        "index": 0
+      }
+    ],
+    "WIN": [
+      {
+        "sheetId": "specials",
+        "index": 7
+      }
+    ],
+    "COUNTER_STANCE": [
+      {
+        "sheetId": "base",
+        "index": 6
+      }
+    ],
+    "COUNTER_STRIKE": [
+      {
+        "sheetId": "attacks",
+        "index": 0
+      },
+      {
+        "sheetId": "attacks",
+        "index": 1
+      },
+      {
+        "sheetId": "attacks",
+        "index": 0
+      }
+    ],
+    "M1": [
+      {
+        "sheetId": "attacks",
+        "index": 0
+      },
+      {
+        "sheetId": "attacks",
+        "index": 1
+      },
+      {
+        "sheetId": "attacks",
+        "index": 0
+      }
+    ],
+    "M2": [
+      {
+        "sheetId": "attacks",
+        "index": 0
+      },
+      {
+        "sheetId": "attacks",
+        "index": 1
+      },
+      {
+        "sheetId": "attacks",
+        "index": 0
+      }
+    ],
+    "M3": [
+      {
+        "sheetId": "attacks",
+        "index": 2
+      },
+      {
+        "sheetId": "attacks",
+        "index": 3
+      },
+      {
+        "sheetId": "attacks",
+        "index": 2
+      }
+    ],
+    "M4": [
+      {
+        "sheetId": "attacks",
+        "index": 2
+      },
+      {
+        "sheetId": "attacks",
+        "index": 3
+      },
+      {
+        "sheetId": "attacks",
+        "index": 2
+      }
+    ],
+    "M5": [
+      {
+        "sheetId": "attacks",
+        "index": 6
+      }
+    ],
+    "2LP": [
+      {
+        "sheetId": "attacks",
+        "index": 4
+      }
+    ],
+    "2MP": [
+      {
+        "sheetId": "attacks",
+        "index": 4
+      }
+    ],
+    "2HP": [
+      {
+        "sheetId": "specials",
+        "index": 2
+      }
+    ],
+    "2LK": [
+      {
+        "sheetId": "attacks",
+        "index": 4
+      }
+    ],
+    "2MK": [
+      {
+        "sheetId": "attacks",
+        "index": 4
+      }
+    ],
+    "2HK": [
+      {
+        "sheetId": "attacks",
+        "index": 4
+      }
+    ],
+    "JLP": [
+      {
+        "sheetId": "attacks",
+        "index": 5
+      }
+    ],
+    "JMP": [
+      {
+        "sheetId": "attacks",
+        "index": 5
+      }
+    ],
+    "JHP": [
+      {
+        "sheetId": "attacks",
+        "index": 5
+      }
+    ],
+    "JLK": [
+      {
+        "sheetId": "attacks",
+        "index": 5
+      }
+    ],
+    "JMK": [
+      {
+        "sheetId": "attacks",
+        "index": 5
+      }
+    ],
+    "JHK": [
+      {
+        "sheetId": "attacks",
+        "index": 5
+      }
+    ],
+    "M6": [
+      {
+        "sheetId": "specials",
+        "index": 0
+      },
+      {
+        "sheetId": "specials",
+        "index": 1
+      },
+      {
+        "sheetId": "specials",
+        "index": 1
+      }
+    ],
+    "M7": [
+      {
+        "sheetId": "specials",
+        "index": 0
+      },
+      {
+        "sheetId": "specials",
+        "index": 2
+      },
+      {
+        "sheetId": "base",
+        "index": 5
+      }
+    ],
+    "M8": [
+      {
+        "sheetId": "specials",
+        "index": 3
+      }
+    ],
+    "M9": [
+      {
+        "sheetId": "specials",
+        "index": 0
+      },
+      {
+        "sheetId": "specials",
+        "index": 4
+      },
+      {
+        "sheetId": "base",
+        "index": 0
+      }
+    ],
+    "M10": [
+      {
+        "sheetId": "specials",
+        "index": 5
+      },
+      {
+        "sheetId": "specials",
+        "index": 6
+      },
+      {
+        "sheetId": "specials",
+        "index": 6
+      },
+      {
+        "sheetId": "base",
+        "index": 0
+      }
+    ],
+    "M10_HITS": [
+      {
+        "sheetId": "attacks",
+        "index": 1
+      },
+      {
+        "sheetId": "specials",
+        "index": 4
+      },
+      {
+        "sheetId": "specials",
+        "index": 1
+      },
+      {
+        "sheetId": "specials",
+        "index": 2
+      },
+      {
+        "sheetId": "specials",
+        "index": 6
+      }
+    ],
+    "M11": [
+      {
+        "sheetId": "attacks",
+        "index": 6
+      }
+    ],
+    "M12": [
+      {
+        "sheetId": "base",
+        "index": 6
+      }
+    ],
+    "M13": [
+      {
+        "sheetId": "attacks",
+        "index": 2
+      },
+      {
+        "sheetId": "attacks",
+        "index": 3
+      },
+      {
+        "sheetId": "attacks",
+        "index": 2
+      }
+    ],
+    "M14P": [
+      {
+        "sheetId": "specials",
+        "index": 5
+      },
+      {
+        "sheetId": "specials",
+        "index": 1
+      },
+      {
+        "sheetId": "base",
+        "index": 0
+      }
+    ],
+    "M14K": [
+      {
+        "sheetId": "specials",
+        "index": 5
+      },
+      {
+        "sheetId": "attacks",
+        "index": 5
+      },
+      {
+        "sheetId": "base",
+        "index": 0
+      }
+    ],
+    "THROW": [
+      {
+        "sheetId": "throws",
+        "index": 0
+      },
+      {
+        "sheetId": "throws",
+        "index": 1
+      },
+      {
+        "sheetId": "throws",
+        "index": 2
+      },
+      {
+        "sheetId": "throws",
+        "index": 3
+      }
+    ],
+    "THROWN": [
+      {
+        "sheetId": "throws",
+        "index": 4
+      },
+      {
+        "sheetId": "throws",
+        "index": 5
+      },
+      {
+        "sheetId": "throws",
+        "index": 6
+      },
+      {
+        "sheetId": "throws",
+        "index": 7
+      }
+    ]
+  },
+  "vfxSheets": [
+    {
+      "id": "vfx",
+      "url": "./vfx.png",
+      "cols": 4,
+      "rows": 2
+    }
+  ],
+  "vfxClips": [
+    {
+      "clipId": "volt_shot",
+      "sheetId": "vfx",
+      "cells": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "clipId": "volt_impact",
+      "sheetId": "vfx",
+      "cells": [
+        4,
+        5,
+        6,
+        7
+      ]
+    }
+  ]
+}

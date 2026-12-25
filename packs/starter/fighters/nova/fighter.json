@@ -1,0 +1,463 @@
+{
+  "packSchemaVersion": 1,
+  "id": "nova",
+  "packId": "starter",
+  "name": "Nova",
+  "enName": "NOVA",
+  "archetype": "rushdown",
+  "bio": {
+    "role": "速攻型",
+    "story": "從街頭跑酷練起的短跑好手。相信只要夠快，對手就來不及想。",
+    "vsTaunt": "「跟得上我嗎？」",
+    "winQuotes": {
+      "default": "「才剛熱身完耶！」"
+    },
+    "highlights": [
+      "腳步最快",
+      "中段突襲",
+      "貼身連打"
+    ]
+  },
+  "stats": {
+    "hp": 955,
+    "guardMax": 745,
+    "meterMult": 1.08,
+    "mobility": {
+      "walkFwd": 2.7,
+      "walkBack": 2.15,
+      "dashFwd": {
+        "ticks": 18,
+        "dist": 133
+      }
+    }
+  },
+  "scaling": {
+    "dmgMult": 1,
+    "guardMult": 1,
+    "reachMult": 1
+  },
+  "moves": {
+    "M5": {
+      "name": "借力甩投",
+      "throwBoxExtension": 38,
+      "throwImpactTick": 22
+    },
+    "M6": {
+      "disabled": false,
+      "name": "流星弧",
+      "kind": "P",
+      "level": "H",
+      "startup": 13,
+      "active": 3,
+      "recovery": 26,
+      "damage": 56,
+      "reach": 70,
+      "blockAdv": -5,
+      "projectileDsl": {
+        "spawnTick": 13,
+        "exSpawnTicks": [
+          13
+        ],
+        "kind": "nova_shot",
+        "tags": [
+          "pellet"
+        ],
+        "cap": 1,
+        "offsetX": 40,
+        "offsetY": 46,
+        "variants": {
+          "L": {
+            "vx": 6.6,
+            "width": 30,
+            "height": 44,
+            "durability": 1,
+            "lifeTicks": 20,
+            "damage": 48
+          },
+          "M": {
+            "vx": 7.6,
+            "width": 30,
+            "height": 44,
+            "durability": 1,
+            "lifeTicks": 24,
+            "damage": 56
+          },
+          "H": {
+            "vx": 9,
+            "width": 30,
+            "height": 44,
+            "durability": 1,
+            "lifeTicks": 26,
+            "damage": 60
+          },
+          "EX": {
+            "vx": 10,
+            "width": 38,
+            "height": 54,
+            "durability": 2,
+            "lifeTicks": 48,
+            "damage": 80,
+            "onHit": "knockdown",
+            "launch": {
+              "vx": 4,
+              "vy": 4.5
+            }
+          }
+        }
+      }
+    },
+    "M7": {
+      "disabled": false,
+      "name": "躍星拳",
+      "kind": "DP",
+      "level": "H",
+      "startup": 7,
+      "active": 7,
+      "recovery": 30,
+      "damage": 76,
+      "maxDamage": 76,
+      "hits": [
+        76
+      ],
+      "hitTicks": [
+        7
+      ],
+      "nonFinalHitstun": [],
+      "chip": 11,
+      "guardDamage": 72,
+      "reach": 64,
+      "blockAdv": -22,
+      "blockstun": 13,
+      "onHit": "launch",
+      "cancelWindow": [
+        7,
+        14
+      ],
+      "invuln": {
+        "flags": [
+          "strike"
+        ],
+        "ticks": [
+          1,
+          6
+        ],
+        "exTicks": [
+          1,
+          9
+        ],
+        "throwInvuln": true
+      },
+      "onTickFx": [
+        {
+          "tick": 7,
+          "sfx": "spin_whoosh"
+        }
+      ]
+    },
+    "M8": {
+      "disabled": false,
+      "name": "疾走三連",
+      "kind": "R",
+      "level": "H",
+      "startup": 11,
+      "active": 16,
+      "recovery": 17,
+      "damage": 86,
+      "maxDamage": 86,
+      "hits": [
+        26,
+        26,
+        34
+      ],
+      "hitTicks": [
+        11,
+        17,
+        23
+      ],
+      "nonFinalHitstun": [
+        18,
+        18
+      ],
+      "chip": 12,
+      "guardDamage": 82,
+      "reach": 98,
+      "blockAdv": -7,
+      "blockstun": 13,
+      "onHit": "knockdown",
+      "cancelWindow": [
+        11,
+        27
+      ],
+      "launch": {
+        "vx": 4.5,
+        "vy": 4
+      },
+      "onTickFx": [
+        {
+          "tick": 2,
+          "sfx": "dash"
+        }
+      ]
+    },
+    "M9": {
+      "disabled": false,
+      "name": "墜星踢",
+      "kind": "R",
+      "level": "M",
+      "startup": 17,
+      "active": 7,
+      "recovery": 18,
+      "damage": 66,
+      "maxDamage": 66,
+      "hits": [
+        66
+      ],
+      "hitTicks": [
+        17
+      ],
+      "nonFinalHitstun": [],
+      "chip": 9,
+      "guardDamage": 63,
+      "reach": 90,
+      "blockAdv": -6,
+      "blockstun": 13,
+      "onHit": "stand",
+      "cancelWindow": [
+        17,
+        24
+      ],
+      "onTickFx": [
+        {
+          "tick": 5,
+          "vxSet": 3.6
+        },
+        {
+          "tick": 17,
+          "vxSet": 0,
+          "sfx": "spin_whoosh"
+        }
+      ]
+    },
+    "M10": {
+      "disabled": false,
+      "name": "彗星亂舞",
+      "kind": "S",
+      "level": "H",
+      "startup": 8,
+      "active": 46,
+      "recovery": 32,
+      "damage": 300,
+      "maxDamage": 300,
+      "hits": [
+        28,
+        28,
+        30,
+        34,
+        34,
+        38,
+        44,
+        64
+      ],
+      "hitTicks": [
+        8,
+        14,
+        20,
+        26,
+        32,
+        38,
+        44,
+        50
+      ],
+      "nonFinalHitstun": [
+        18,
+        18,
+        18,
+        18,
+        18,
+        18,
+        18
+      ],
+      "chip": 42,
+      "guardDamage": 285,
+      "reach": 112,
+      "blockAdv": -18,
+      "blockstun": 13,
+      "onHit": "hardKnockdown",
+      "cancelWindow": [
+        8,
+        54
+      ],
+      "launch": {
+        "vx": 5,
+        "vy": 6
+      },
+      "onTickFx": [
+        {
+          "tick": 2,
+          "vxSet": 6
+        },
+        {
+          "tick": 12,
+          "vxSet": 1.4
+        },
+        {
+          "tick": 48,
+          "vxSet": 0
+        },
+        {
+          "tick": 8,
+          "vfxClipId": "nova_impact",
+          "offsetX": 54,
+          "scale": 0.8
+        },
+        {
+          "tick": 20,
+          "vfxClipId": "nova_impact",
+          "offsetX": 64,
+          "scale": 0.9
+        },
+        {
+          "tick": 32,
+          "vfxClipId": "nova_impact",
+          "offsetX": 70,
+          "scale": 1,
+          "shake": 4
+        },
+        {
+          "tick": 50,
+          "vfxClipId": "nova_impact",
+          "offsetX": 72,
+          "scale": 1.7,
+          "shake": 9
+        }
+      ]
+    },
+    "M11": {
+      "name": "翻身投",
+      "damage": 96,
+      "maxDamage": 96,
+      "hits": [
+        96
+      ],
+      "throwBoxExtension": 40,
+      "throwImpactTick": 26
+    },
+    "M12": {
+      "name": "閃身反擊"
+    },
+    "M13": {
+      "disabled": false,
+      "name": "破空側踢",
+      "kind": "R",
+      "level": "H",
+      "startup": 12,
+      "active": 8,
+      "recovery": 19,
+      "damage": 68,
+      "maxDamage": 68,
+      "hits": [
+        68
+      ],
+      "hitTicks": [
+        12
+      ],
+      "nonFinalHitstun": [],
+      "chip": 10,
+      "guardDamage": 65,
+      "reach": 100,
+      "blockAdv": -7,
+      "blockstun": 13,
+      "onHit": "wallBounce",
+      "cancelWindow": [
+        12,
+        20
+      ],
+      "onTickFx": [
+        {
+          "tick": 4,
+          "vxSet": 4
+        },
+        {
+          "tick": 14,
+          "vxSet": 0
+        }
+      ]
+    },
+    "M14P": {
+      "disabled": false,
+      "name": "起跑衝拳",
+      "kind": "R",
+      "level": "H",
+      "startup": 11,
+      "active": 8,
+      "recovery": 19,
+      "damage": 72,
+      "maxDamage": 72,
+      "hits": [
+        72
+      ],
+      "hitTicks": [
+        11
+      ],
+      "nonFinalHitstun": [],
+      "chip": 10,
+      "guardDamage": 68,
+      "reach": 104,
+      "blockAdv": -7,
+      "blockstun": 13,
+      "onHit": "knockdown",
+      "cancelWindow": [
+        11,
+        19
+      ],
+      "launch": {
+        "vx": 5,
+        "vy": 3.5
+      },
+      "motionDisplacement": {
+        "startTick": 3,
+        "endTick": 15,
+        "dxPerTick": 5
+      }
+    },
+    "M14K": {
+      "disabled": false,
+      "name": "跨欄飛踢",
+      "kind": "R",
+      "level": "H",
+      "startup": 13,
+      "active": 9,
+      "recovery": 19,
+      "damage": 74,
+      "maxDamage": 74,
+      "hits": [
+        74
+      ],
+      "hitTicks": [
+        13
+      ],
+      "nonFinalHitstun": [],
+      "chip": 10,
+      "guardDamage": 70,
+      "reach": 104,
+      "blockAdv": -8,
+      "blockstun": 13,
+      "onHit": "launch",
+      "cancelWindow": [
+        13,
+        22
+      ],
+      "motionDisplacement": {
+        "startTick": 4,
+        "endTick": 18,
+        "dxPerTick": 5
+      }
+    }
+  },
+  "superSpec": {
+    "mode": "action"
+  },
+  "audio": {
+    "stingerSfx": "ui_confirm"
+  }
+}
