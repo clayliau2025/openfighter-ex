@@ -4,6 +4,7 @@
  * floor glows, callouts, pack flipbook bursts and full-screen overlays, interpolated from 48Hz to the display rate.
  */
 
+import type { HitFeel } from '../features/hit-feel/hitFeel';
 import type { AssistId, AssistMoveSlot, CharacterId } from '../fight/types';
 import { packRegistry } from '../packs/registry';
 import { vfxAtlas, type VfxClipId } from './VfxAtlas';
@@ -26,6 +27,7 @@ export interface VfxHitPayload {
   attackerId?: FighterId;
   screenX?: number;
   screenY?: number;
+  feel?: HitFeel;
 }
 
 export interface VfxSuperFlashState {
@@ -116,7 +118,8 @@ type ParticleKindName =
   | 'star_sparkle'
   | 'dust'
   | 'smear_arc'
-  | 'shield_shard';
+  | 'shield_shard'
+  | 'streak';
 
 const PARTICLE_KIND_TO_ID: Record<ParticleKindName, number> = {
   spark_ray: 0,
@@ -129,6 +132,7 @@ const PARTICLE_KIND_TO_ID: Record<ParticleKindName, number> = {
   dust: 7,
   smear_arc: 8,
   shield_shard: 9,
+  streak: 10,
 };
 
 interface AfterimageSlot {
@@ -670,28 +674,31 @@ export class VfxRenderer2D {
       return;
     }
 
-    const baseAngle = facing >= 0 ? 0 : Math.PI;
-    const coneHalf = (55 * Math.PI) / 180;
+    const aim = ((payload.feel?.sparkAngle ?? 0) * Math.PI) / 180;
+    const k = payload.feel?.sparkScale ?? 1;
+    const baseAngle = facing >= 0 ? aim : Math.PI - aim;
+    // A chosen direction only reads as one when the sparks stay closer together
+    const coneHalf = ((payload.feel?.sparkAngle === undefined ? 55 : 38) * Math.PI) / 180;
 
     if (strength === 'light' || strength === 'superMid') {
-      this.spawnParticleFast('star_sparkle', worldX, worldY, 0, 0, 0, 1, 12, 4, '#FDE047', '#FFFFFF', 0, 0, 8, 2);
+      this.spawnParticleFast('star_sparkle', worldX, worldY, 0, 0, 0, 1, 12 * k, 4, '#FDE047', '#FFFFFF', 0, 0, 8, 2);
       for (let i = 0; i < 6; i++) {
         const isForward = i < 4;
         const spread = isForward ? (i / 3) * 2 - 1 : (i - 4) * 2 - 1;
         const wa = (isForward ? baseAngle : baseAngle + Math.PI) + spread * coneHalf + (this.nextRand() - 0.5) * 0.14;
-        const spd = isForward ? 3.0 : 2.1;
+        const spd = (isForward ? 3.0 : 2.1) * k;
         this.spawnParticleFast('spark_ray', worldX, worldY, Math.cos(wa) * spd, Math.sin(wa) * spd, 0, 0.86, 7, 2, '#FDE047', '#FFFFFF', -wa, 0, 8, 2);
       }
       this.spawnFloorGlow(worldX, 'gold', 28, 0.4, 8);
     } else if (strength === 'medium') {
-      this.spawnBurst('hit_spark', worldX, worldY, facing, 0.58, (this.nextRand() - 0.5) * 0.4, 12, true);
-      this.spawnParticleFast('star_sparkle', worldX, worldY, 0, 0, 0, 1, 18, 6, '#F59E0B', '#FFFFFF', 0, 0, 10, 2);
-      this.spawnParticleFast('ring', worldX, worldY, 0, 0, 0, 1, 8, 28, '#FDE047', '#F59E0B', 0, 0, 10, 2);
+      this.spawnBurst('hit_spark', worldX, worldY, facing, 0.58 * k, (this.nextRand() - 0.5) * 0.4 - aim, 12, true);
+      this.spawnParticleFast('star_sparkle', worldX, worldY, 0, 0, 0, 1, 18 * k, 6, '#F59E0B', '#FFFFFF', 0, 0, 10, 2);
+      this.spawnParticleFast('ring', worldX, worldY, 0, 0, 0, 1, 8, 28 * k, '#FDE047', '#F59E0B', 0, 0, 10, 2);
       for (let i = 0; i < 8; i++) {
         const isForward = i < 6;
         const spread = isForward ? (i / 5) * 2 - 1 : (i - 6) * 2 - 1;
         const wa = (isForward ? baseAngle : baseAngle + Math.PI) + spread * coneHalf + (this.nextRand() - 0.5) * 0.15;
-        const spd = isForward ? 3.6 : 2.3;
+        const spd = (isForward ? 3.6 : 2.3) * k;
         this.spawnParticleFast('spark_ray', worldX, worldY, Math.cos(wa) * spd, Math.sin(wa) * spd, 0, 0.87, 9, 2, '#F59E0B', '#FFFFFF', -wa, 0, 10, 2);
       }
       for (let i = 0; i < 2; i++) {
@@ -708,13 +715,13 @@ export class VfxRenderer2D {
         worldX,
         worldY,
         facing,
-        strength === 'superFinal' ? 1.25 : strength === 'ex' ? 1.05 : 0.85,
-        (this.nextRand() - 0.5) * 0.35,
+        (strength === 'superFinal' ? 1.25 : strength === 'ex' ? 1.05 : 0.85) * k,
+        (this.nextRand() - 0.5) * 0.35 - aim,
         strength === 'ex' || strength === 'superFinal' ? 18 : 14,
         true,
       );
-      this.spawnParticleFast('star_sparkle', worldX, worldY, 0, 0, 0, 1, 24, 10, strength === 'ex' ? '#FEF08A' : '#FACC15', '#FFFFFF', 0, 0, 12, 2);
-      this.spawnParticleFast('ring', worldX, worldY, 0, 0, 0, 1, 10, strength === 'superFinal' ? 68 : 42, strength === 'ex' ? '#FACC15' : '#FB923C', '#EF4444', 0, 0, 12, 2);
+      this.spawnParticleFast('star_sparkle', worldX, worldY, 0, 0, 0, 1, 24 * k, 10, strength === 'ex' ? '#FEF08A' : '#FACC15', '#FFFFFF', 0, 0, 12, 2);
+      this.spawnParticleFast('ring', worldX, worldY, 0, 0, 0, 1, 10, (strength === 'superFinal' ? 68 : 42) * k, strength === 'ex' ? '#FACC15' : '#FB923C', '#EF4444', 0, 0, 12, 2);
       const rayCount = strength === 'ex' ? 10 : 8;
       const forwardCount = Math.ceil(rayCount * 0.72);
       for (let i = 0; i < rayCount; i++) {
@@ -723,10 +730,10 @@ export class VfxRenderer2D {
         const groupIdx = isForward ? i : i - forwardCount;
         const spread = groupLen <= 1 ? 0 : (groupIdx / (groupLen - 1)) * 2 - 1;
         const wa = (isForward ? baseAngle : baseAngle + Math.PI) + spread * coneHalf + (this.nextRand() - 0.5) * 0.16;
-        const spd = (strength === 'ex' ? 4.6 : 4.0) * (isForward ? 1.05 : 0.72);
+        const spd = (strength === 'ex' ? 4.6 : 4.0) * (isForward ? 1.05 : 0.72) * k;
         this.spawnParticleFast(
           'spark_ray', worldX, worldY, Math.cos(wa) * spd, Math.sin(wa) * spd, 0, 0.88,
-          strength === 'ex' ? 13 : 11, 3,
+          (strength === 'ex' ? 13 : 11) * k, 3,
           strength === 'ex' ? (i % 2 === 0 ? '#FEF08A' : '#FACC15') : (i % 2 === 0 ? '#FACC15' : '#EF4444'),
           '#FFFFFF', -wa, 0, 12, 2,
         );
@@ -734,7 +741,7 @@ export class VfxRenderer2D {
       for (let i = 0; i < 10; i++) {
         const isForward = i < 7;
         const wa = (isForward ? baseAngle : baseAngle + Math.PI) + (this.nextRand() - 0.5) * coneHalf * 2;
-        const spd = (isForward ? 2.4 : 1.5) + this.nextRand() * 3.4;
+        const spd = ((isForward ? 2.4 : 1.5) + this.nextRand() * 3.4) * k;
         this.spawnParticleFast('spark_dot', worldX, worldY, Math.cos(wa) * spd, Math.sin(wa) * spd, -0.1, 1, 2, 1, '#FB923C', '#FFFFFF', 0, 0, 12, 2);
       }
       const dustCount = strength === 'ex' || strength === 'superFinal' ? 4 : 3;
@@ -745,6 +752,32 @@ export class VfxRenderer2D {
         );
       }
       this.spawnFloorGlow(worldX, strength === 'ex' ? 'gold' : 'orange', 48, 0.68, 12, true);
+    }
+
+    // Long streaks that start outside the glow, so the direction is visible during the freeze
+    if (payload.feel?.sparkAngle !== undefined && strength !== 'light' && strength !== 'superMid') {
+      const reach = (strength === 'medium' ? 0.75 : 1) * k;
+      for (let i = 0; i < 9; i++) {
+        const side = (i - 4) / 4;
+        const wa = baseAngle + side * 0.62 + (this.nextRand() - 0.5) * 0.16;
+        const long = (1 - Math.abs(side) * 0.4) * (0.55 + this.nextRand() * 0.6);
+        const [dx, dy] = [Math.cos(wa), Math.sin(wa)];
+        const from = (14 + this.nextRand() * 8) * reach;
+        const spd = (5 + this.nextRand() * 4) * reach;
+        this.spawnParticleFast(
+          'streak', worldX + dx * from, worldY + dy * from, dx * spd, dy * spd, 0, 0.84,
+          46 * reach * long, 12, i % 2 === 0 ? '#FDE047' : '#FB923C', '#FFFFFF', -wa, 0, 13, 2,
+        );
+      }
+      for (let i = 0; i < 6; i++) {
+        const wa = baseAngle + (this.nextRand() - 0.5) * 1.1;
+        const spd = (6 + this.nextRand() * 5) * reach;
+        const from = 26 * reach;
+        this.spawnParticleFast(
+          'spark_dot', worldX + Math.cos(wa) * from, worldY + Math.sin(wa) * from, Math.cos(wa) * spd, Math.sin(wa) * spd, -0.2, 0.92,
+          2, 1, '#FB923C', '#FFFFFF', 0, 0, 14, 2,
+        );
+      }
     }
 
     if (isPunishCounter) {
@@ -1485,6 +1518,25 @@ export class VfxRenderer2D {
         ctx.fill();
         ctx.fillStyle = coreColor;
         ctx.fillRect(-1, -1, 2, 2);
+        break;
+      }
+      case 10: { // streak: a needle, widest near the blow and sharp at the tip
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.translate(sx, sy);
+        ctx.rotate(angle);
+        const needle = (len: number, half: number): void => {
+          ctx.beginPath();
+          ctx.moveTo(-len * 0.5, 0);
+          ctx.lineTo(-len * 0.2, -half);
+          ctx.lineTo(len, 0);
+          ctx.lineTo(-len * 0.2, half);
+          ctx.closePath();
+          ctx.fill();
+        };
+        ctx.fillStyle = color;
+        needle(curSize, Math.max(1.2, curSize * 0.085));
+        ctx.fillStyle = coreColor;
+        needle(curSize * 0.7, Math.max(0.6, curSize * 0.035));
         break;
       }
       default: {

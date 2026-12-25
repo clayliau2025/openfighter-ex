@@ -7,6 +7,7 @@ import {
   resolveKeyframeAtTick,
 } from './frameData';
 import { packRegistry } from '../packs/registry';
+import { COUNTER_TREMBLE, PUNISH_SLOWMO, resolveHitstop, weightOf } from '../features/hit-feel/hitFeel';
 import type { FighterBehaviorContext, ProjectileVariantDsl, SuperStageSpawnDsl } from '../packs/manifestTypes';
 import {
   createEmptyRawInput,
@@ -445,7 +446,8 @@ function getShakeAmp(strength: HitStrength, isCounter: boolean, isBlock: boolean
 }
 
 function getHitShakeAmp(strength: HitStrength, isCounter: boolean): number {
-  if (isCounter || strength === 'ex' || strength === 'superFinal') return 4;
+  if (isCounter) return COUNTER_TREMBLE[weightOf(strength)];
+  if (strength === 'ex' || strength === 'superFinal') return 4;
   if (strength === 'heavy' || strength === 'special') return 3;
   if (strength === 'medium' || strength === 'superMid') return 2;
   return 1;
@@ -2769,7 +2771,8 @@ function addPushbackJob(
   sourceId: FighterId,
   totalPx: number,
   durationTicks: number,
-  transferToSource: boolean
+  transferToSource: boolean,
+  snap = false
 ): void {
   if (totalPx <= 0 || durationTicks <= 0) return;
   world.pushbackJobs.push({
@@ -2779,6 +2782,7 @@ function addPushbackJob(
     durationTicks: Math.max(1, durationTicks),
     elapsed: 0,
     transferToSource,
+    snap,
   });
 }
 
@@ -2794,7 +2798,9 @@ function stepPushbacks(world: FightWorld): void {
 
     const T = job.durationTicks;
     const t = job.elapsed++;
-    const stepFx = Math.round((job.totalFx * 2 * (T - t)) / (T * (T + 1)));
+    const stepFx = job.snap
+      ? Math.round((job.totalFx * 6 * (T - t) ** 2) / (T * (T + 1) * (2 * T + 1)))
+      : Math.round((job.totalFx * 2 * (T - t)) / (T * (T + 1)));
     const dir = Math.sign(target.xFx - source.xFx) || target.lastPushDir;
     target.lastPushDir = dir >= 0 ? 1 : -1;
 
@@ -3127,11 +3133,21 @@ function resolveHits(world: FightWorld, parsers: [MotionParser, MotionParser]): 
     }
 
     const baseHitstop = getMultiHitHitstop(hw.strength, hitIdx, totalHits, isBlocked);
-    const finalHitstop = isPunishCounter
-      ? Math.min(16, baseHitstop + 4)
-      : isCounter && hw.strength !== 'superFinal'
-        ? Math.min(13, baseHitstop + 2)
-        : baseHitstop;
+    const feel = isProjectile
+      ? projectile && !projectile.fromAssist
+        ? specA.moves[projectile.moveId]?.feel
+        : undefined
+      : moveSpec
+        ? getEffectiveMoveSpec(attacker, moveSpec).feel
+        : undefined;
+    const finalHitstop = resolveHitstop({
+      strength: hw.strength,
+      outcome: hitOutcome,
+      base: baseHitstop,
+      midHit: hitIdx < totalHits - 1,
+      isProjectile,
+      feel,
+    });
     defender.hitShakeAmp = getHitShakeAmp(hw.strength, isAnyCounter);
 
     if (isProjectile && projectile) {
@@ -3288,7 +3304,7 @@ function resolveHits(world: FightWorld, parsers: [MotionParser, MotionParser]): 
       addMaxGauge(defender, Math.round(finalDamage * 1.15));
       if (isPunishCounter) {
         defender.meter = Math.max(0, defender.meter - 150);
-        world.punishSlowMoTicks = 8;
+        world.punishSlowMoTicks = PUNISH_SLOWMO[weightOf(hw.strength)];
       }
 
       // Projectile status effects
@@ -3384,7 +3400,8 @@ function resolveHits(world: FightWorld, parsers: [MotionParser, MotionParser]): 
           attacker.id,
           hw.pushbackHit,
           Math.max(1, Math.round(finalStun * 0.6)),
-          !isProjectile && attacker.yFx === 0
+          !isProjectile && attacker.yFx === 0,
+          feel?.pushback === 'snap'
         );
       }
 
@@ -3414,6 +3431,7 @@ function resolveHits(world: FightWorld, parsers: [MotionParser, MotionParser]): 
         y: hit.sparkY,
         counter: isAnyCounter,
         characterId: attacker.characterId,
+        feel,
       });
       if (isPunishCounter) {
         world.vfxEvents.push({
@@ -3422,6 +3440,7 @@ function resolveHits(world: FightWorld, parsers: [MotionParser, MotionParser]): 
           defenderId: defender.id,
           x: hit.sparkX,
           y: hit.sparkY,
+          strength: hw.strength,
         });
       }
       if (fromAssistProj && projectile?.crossoverBonus && projectile.fromAssist) {

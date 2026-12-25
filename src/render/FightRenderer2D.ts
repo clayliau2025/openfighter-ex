@@ -20,6 +20,7 @@ import type {
   FightWorld,
   FighterRuntime,
   ProjectileRuntime,
+  HitStrength,
 } from '../fight/types';
 import type { SlowZoneRuntime, StageId } from '../fight/types';
 import { getAssistSpec } from '../fight/assistData';
@@ -27,6 +28,7 @@ import { getMoveSpec } from '../fight/frameData';
 import type { StageManifest } from '../packs/manifestTypes';
 import { packRegistry } from '../packs/registry';
 import { assistSpriteAtlas, type AssistSpriteAtlasLike } from './AssistSpriteAtlas';
+import { COUNTER_CAMERA, weightOf } from '../features/hit-feel/hitFeel';
 import { getThrowStyle, type AttackerCell, type FlowPose, type ThrowFx, type ThrowPose } from './throwStyles';
 import { vfxAtlas, type VfxClipId } from './VfxAtlas';
 
@@ -279,7 +281,7 @@ export type FightRenderEvent =
       casterPortrait?: HTMLCanvasElement | null;
       assistPortrait?: HTMLCanvasElement | null;
     }
-  | { type: 'punish_counter'; worldX: number; worldY: number; screenX: number; screenY: number }
+  | { type: 'punish_counter'; worldX: number; worldY: number; screenX: number; screenY: number; strength?: HitStrength }
   | { type: 'cancel_flash'; worldX: number; worldY: number; kind: 'tc' | 'sc' | 'assist' }
   | { type: 'charge_ready'; worldX: number; worldY: number }
   | { type: 'guard_cancel_assist'; assistId: AssistId; worldX: number; worldY: number; screenX: number; screenY: number }
@@ -392,6 +394,7 @@ export class FightRenderer2D {
 
   // 畫面震動狀態：A(t) = A0 * 0.80^t
   private shakeAmplitude = 0;
+  private shakeDir: 'x' | 'y' | 'both' = 'both';
   private shakeRng = 0x13579bdf;
   private isHitstopFrozen = false;
 
@@ -592,9 +595,10 @@ export class FightRenderer2D {
     this.vfx.reset();
   }
 
-  public triggerShake(a0: number): void {
+  public triggerShake(a0: number, dir: 'x' | 'y' | 'both' = 'both'): void {
     if (a0 > this.shakeAmplitude) {
       this.shakeAmplitude = a0;
+      this.shakeDir = dir;
     }
   }
 
@@ -649,10 +653,14 @@ export class FightRenderer2D {
         case 'hit_spark': {
           this.vfx.triggerHitSpark(ev.payload);
           const p = ev.payload;
+          const feel = p.feel;
+          const counterCam = p.isCounter ? COUNTER_CAMERA.counter[weightOf(p.strength)] : null;
           if (p.isKO || p.isPunishCounter) {
             this.triggerShake(9);
-          } else if (p.isCounter) {
-            this.triggerShake(7);
+          } else if (counterCam) {
+            this.triggerShake(Math.max(counterCam.shake, feel?.shake ?? 0), feel?.shakeDir);
+          } else if (!p.isGuard && feel?.shake !== undefined) {
+            this.triggerShake(feel.shake, feel.shakeDir);
           } else if (p.isGuard) {
             if (p.strength !== 'light') this.triggerShake(1);
           } else if (ev.shakeA0 !== undefined) {
@@ -662,15 +670,17 @@ export class FightRenderer2D {
           } else if (p.strength === 'ex') {
             this.triggerShake(6);
           } else if (p.strength === 'heavy' || p.strength === 'special') {
-            this.triggerShake(5);
+            this.triggerShake(5, feel?.shakeDir);
           } else if (p.strength === 'medium' || p.strength === 'superMid') {
-            this.triggerShake(2);
+            this.triggerShake(2, feel?.shakeDir);
           } else if (p.strength === 'light') {
-            this.triggerShake(1);
+            this.triggerShake(1, feel?.shakeDir);
           }
 
           if (!p.isGuard && !p.isThrowTech) {
-            if (p.isKO || p.isPunishCounter || p.isCounter || p.strength === 'ex' || p.strength === 'superFinal') {
+            if (counterCam) {
+              this.impactContrastDimTicks = Math.max(this.impactContrastDimTicks, counterCam.dim);
+            } else if (p.isKO || p.isPunishCounter || p.strength === 'ex' || p.strength === 'superFinal') {
               this.impactContrastDimTicks = Math.max(this.impactContrastDimTicks, 2);
             } else if (p.strength === 'heavy' || p.strength === 'special') {
               this.impactContrastDimTicks = Math.max(this.impactContrastDimTicks, 1);
@@ -681,7 +691,9 @@ export class FightRenderer2D {
                 ? 1.08
                 : p.isPunishCounter
                   ? 1.07
-                  : p.isCounter || p.strength === 'ex'
+                  : counterCam
+                    ? counterCam.zoom
+                    : p.strength === 'ex'
                     ? 1.05
                     : p.strength === 'heavy' || p.strength === 'special'
                       ? 1.03
@@ -697,8 +709,8 @@ export class FightRenderer2D {
                 ? 7
                 : p.isKO || p.strength === 'superFinal'
                   ? 6
-                  : p.isCounter
-                    ? 5
+                  : counterCam
+                    ? counterCam.kick
                     : p.strength === 'ex'
                       ? 4
                       : p.strength === 'heavy' || p.strength === 'special'
@@ -770,14 +782,17 @@ export class FightRenderer2D {
           this.zoomFocusWorldX = ev.worldX;
           this.zoomFocusWorldY = ev.worldY;
           break;
-        case 'punish_counter':
+        case 'punish_counter': {
           this.vfx.triggerPunishCounter(ev.worldX, ev.worldY, ev.screenX, ev.screenY);
-          this.triggerShake(9);
-          this.impactContrastDimTicks = Math.max(this.impactContrastDimTicks, 2);
-          this.zoomPunch = Math.max(this.zoomPunch, 1.07);
+          const cam = COUNTER_CAMERA.punish[weightOf(ev.strength ?? 'heavy')];
+          this.triggerShake(cam.shake, this.shakeDir);
+          this.impactContrastDimTicks = Math.max(this.impactContrastDimTicks, cam.dim);
+          this.zoomPunch = Math.max(this.zoomPunch, cam.zoom);
           this.zoomFocusWorldX = ev.worldX;
           this.zoomFocusWorldY = ev.worldY + 38;
+          if (Math.abs(this.camKickX) > 0) this.camKickX = Math.sign(this.camKickX) * cam.kick;
           break;
+        }
         case 'cancel_flash':
           this.vfx.triggerCancelFlash(ev.worldX, ev.worldY, ev.kind);
           break;
@@ -1246,8 +1261,8 @@ export class FightRenderer2D {
     // 畫面震動整數偏移（Hitstop 期間保持微弱張力抖動，結束瞬間釋放全額振幅）
     const rawShakeMag = this.shakeAmplitude * this.shakeScale;
     const shakeMag = this.isHitstopFrozen ? Math.min(1.5, rawShakeMag) : rawShakeMag;
-    const shakeX = shakeMag >= 0.5 ? Math.round(shakeMag * this.nextShakeSign()) : 0;
-    const shakeY = shakeMag >= 0.5 ? Math.round(0.5 * shakeMag * this.nextShakeSign()) : 0;
+    const shakeX = shakeMag >= 0.5 && this.shakeDir !== 'y' ? Math.round(shakeMag * this.nextShakeSign()) : 0;
+    const shakeY = shakeMag >= 0.5 && this.shakeDir !== 'x' ? Math.round((this.shakeDir === 'y' ? 1 : 0.5) * shakeMag * this.nextShakeSign()) : 0;
 
     const camX = Math.round(interpCamX + this.camKickX) + shakeX;
     const camY = Math.round(interpCamY) + shakeY;
@@ -1939,6 +1954,7 @@ export class FightRenderer2D {
               isThrowTech,
               isKO,
               defenderId: ev.characterId,
+              feel: ev.feel,
             },
           });
           break;
@@ -1950,6 +1966,7 @@ export class FightRenderer2D {
             worldY: ev.y,
             screenX: Math.round(ev.x - this.cameraX + 320),
             screenY: Math.round(stageMetric.groundY - ev.y - 44),
+            strength: ev.strength,
           });
           break;
         case 'cancel_flash':

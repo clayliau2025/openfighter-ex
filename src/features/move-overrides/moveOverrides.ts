@@ -1,5 +1,6 @@
 import type { CharacterSpec, MoveId, MoveSpec } from '../../fight/types';
 import { mergeMove } from '../../packs/compiler';
+import { checkHitFeel } from '../hit-feel/hitFeel';
 
 /** `packs/<packId>/move-overrides.json`: small changes laid over moves a fighter already has. */
 export interface MoveOverridesFile {
@@ -69,6 +70,7 @@ const FIELDS: Partial<Record<keyof MoveSpec, Check>> = {
   throwImpactTick: atLeastOne,
   throwStyle: text,
   throwCarry: isObject,
+  feel: (v) => checkHitFeel(v).length === 0,
 };
 
 export interface MoveOverridesResult {
@@ -98,6 +100,7 @@ export function readMoveOverrides(data: unknown): MoveOverridesResult {
       const good = Object.entries(fields).filter(([key, value]) => {
         const check = Object.hasOwn(FIELDS, key) ? FIELDS[key as keyof MoveSpec] : undefined;
         if (!check) problems.push(`${id} ${mid}：沒有 "${key}" 這個欄位`);
+        else if (key === 'feel') problems.push(...checkHitFeel(value).map((p) => `${id} ${mid}：${p}`));
         else if (!check(value)) problems.push(`${id} ${mid}：${key} 的值 ${JSON.stringify(value)} 不正確`);
         return check?.(value) ?? false;
       });

@@ -1,3 +1,4 @@
+import type { HitFeel } from '../features/hit-feel/hitFeel';
 export type FighterId = 0 | 1;
 /** Ids come from content packs, so they are open strings rather than a fixed list. */
 export type CharacterId = string;
@@ -232,6 +233,8 @@ export interface MoveSpec {
     count?: number;
   };
   meterCost: number;
+  /** Optional pause, shake and sparks of this move; see src/features/hit-feel/hitFeel.ts */
+  feel?: HitFeel;
   holdTicks: HoldTicksSpec;
   note: string;
 }
@@ -549,6 +552,7 @@ export interface PushbackJob {
   durationTicks: number;
   elapsed: number;
   transferToSource: boolean;
+  snap?: boolean;
 }
 
 export type VfxEvent =
@@ -563,8 +567,9 @@ export type VfxEvent =
       punishCounter?: boolean;
       isGuardLow?: boolean;
       characterId?: CharacterId;
+      feel?: HitFeel;
     }
-  | { type: 'punish_counter'; attackerId: FighterId; defenderId: FighterId; x: number; y: number }
+  | { type: 'punish_counter'; attackerId: FighterId; defenderId: FighterId; x: number; y: number; strength?: HitStrength }
   | { type: 'cancel_flash'; fighterId: FighterId; kind: 'tc' | 'sc' | 'assist'; x: number; y: number }
   | { type: 'charge_ready'; fighterId: FighterId; x: number; y: number }
   | { type: 'guard_cancel_assist'; ownerId: FighterId; assistId: AssistId; x: number; y: number }

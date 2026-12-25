@@ -37,6 +37,49 @@
     "reachMult": 1
   },
   "moves": {
+    "5MP": {
+      "feel": {
+        "hitstop": 10,
+        "shake": 3
+      }
+    },
+    "5HP": {
+      "feel": {
+        "hitstop": 14,
+        "shake": 7,
+        "shakeDir": "x",
+        "sparkAngle": 0,
+        "sparkScale": 1.25,
+        "pushback": "snap"
+      }
+    },
+    "2HP": {
+      "feel": {
+        "hitstop": 14,
+        "shake": 7,
+        "sparkAngle": 70,
+        "sparkScale": 1.2,
+        "shakeDir": "y"
+      }
+    },
+    "5HK": {
+      "feel": {
+        "hitstop": 14,
+        "shake": 7,
+        "shakeDir": "x",
+        "sparkScale": 1.2,
+        "pushback": "snap"
+      }
+    },
+    "6HP": {
+      "feel": {
+        "hitstop": 15,
+        "shake": 8,
+        "shakeDir": "x",
+        "sparkScale": 1.35,
+        "pushback": "snap"
+      }
+    },
     "M5": {
       "name": "鐵臂摔",
       "throwBoxExtension": 41,
@@ -152,7 +195,14 @@
           "tick": 7,
           "sfx": "spin_whoosh"
         }
-      ]
+      ],
+      "feel": {
+        "hitstop": 15,
+        "shake": 8,
+        "sparkAngle": 80,
+        "sparkScale": 1.35,
+        "shakeDir": "y"
+      }
     },
     "M8": {
       "disabled": false,
@@ -195,7 +245,14 @@
           "tick": 3,
           "sfx": "dash"
         }
-      ]
+      ],
+      "feel": {
+        "hitstop": 15,
+        "shake": 8,
+        "shakeDir": "x",
+        "sparkAngle": 0,
+        "sparkScale": 1.4
+      }
     },
     "M9": {
       "disabled": false,
@@ -235,7 +292,14 @@
           "sfx": "spin_whoosh",
           "shake": 2
         }
-      ]
+      ],
+      "feel": {
+        "hitstop": 15,
+        "shake": 8,
+        "sparkAngle": -75,
+        "sparkScale": 1.35,
+        "shakeDir": "y"
+      }
     },
     "M10": {
       "disabled": false,
@@ -369,7 +433,14 @@
           "tick": 15,
           "vxSet": 0
         }
-      ]
+      ],
+      "feel": {
+        "hitstop": 14,
+        "shake": 7,
+        "shakeDir": "x",
+        "sparkAngle": 0,
+        "sparkScale": 1.25
+      }
     },
     "M14P": {
       "disabled": false,
@@ -406,6 +477,13 @@
         "startTick": 4,
         "endTick": 16,
         "dxPerTick": 3.4
+      },
+      "feel": {
+        "hitstop": 16,
+        "shake": 8,
+        "shakeDir": "x",
+        "sparkAngle": 0,
+        "sparkScale": 1.4
       }
     },
     "M14K": {

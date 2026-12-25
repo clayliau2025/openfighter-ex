@@ -92,6 +92,7 @@ async function main() {
   try {
     const { packRegistry } = await srv.ssrLoadModule('/src/packs/registry.ts');
     const charIds = packRegistry.getFighterOrder();
+    const { checkHitFeel } = await srv.ssrLoadModule('/src/features/hit-feel/hitFeel.ts');
     for (const cid of charIds) {
       const spec = packRegistry.getFighterSpec(cid);
       if (spec.hurtbox.h < 68) {
@@ -99,6 +100,10 @@ async function main() {
       }
       if (!checkRange(spec.hurtbox.push, [32, 46])) {
         warnings.push(`[${cid}] hurtbox.push=${spec.hurtbox.push} outside [32, 46]`);
+      }
+      for (const [mid, mv] of Object.entries(spec.moves)) {
+        const feels = [mv?.feel, ...Object.values(mv?.variants ?? {}).map((v) => v.feel)].filter((f) => f !== undefined);
+        for (const p of feels.flatMap(checkHitFeel)) errors.push(`[${cid}] ${mid}：${p}`);
       }
       const m5 = spec.moves.M5;
       if (m5 && m5.throwBoxExtension !== null && !checkRange(m5.throwBoxExtension, [36, 42])) {

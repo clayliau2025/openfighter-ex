@@ -37,6 +37,29 @@
     "reachMult": 1
   },
   "moves": {
+    "5HP": {
+      "feel": {
+        "hitstop": 12,
+        "shake": 5,
+        "shakeDir": "x",
+        "sparkAngle": 0
+      }
+    },
+    "2HP": {
+      "feel": {
+        "sparkAngle": 65,
+        "shakeDir": "y"
+      }
+    },
+    "6HP": {
+      "feel": {
+        "hitstop": 13,
+        "shake": 6,
+        "shakeDir": "x",
+        "sparkScale": 1.15,
+        "pushback": "snap"
+      }
+    },
     "M5": {
       "name": "過肩落",
       "throwBoxExtension": 38,
@@ -152,7 +175,14 @@
           "tick": 7,
           "sfx": "spin_whoosh"
         }
-      ]
+      ],
+      "feel": {
+        "hitstop": 13,
+        "shake": 6,
+        "sparkAngle": 75,
+        "sparkScale": 1.15,
+        "shakeDir": "y"
+      }
     },
     "M8": {
       "disabled": false,
@@ -194,7 +224,12 @@
           "tick": 3,
           "sfx": "dash"
         }
-      ]
+      ],
+      "feel": {
+        "hitstop": 12,
+        "shakeDir": "x",
+        "sparkAngle": 0
+      }
     },
     "M9": {
       "disabled": false,
@@ -233,7 +268,11 @@
           "vxSet": 0,
           "sfx": "spin_whoosh"
         }
-      ]
+      ],
+      "feel": {
+        "sparkAngle": 40,
+        "shakeDir": "y"
+      }
     },
     "M10": {
       "disabled": false,
@@ -366,7 +405,14 @@
           "tick": 14,
           "vxSet": 0
         }
-      ]
+      ],
+      "feel": {
+        "hitstop": 13,
+        "shake": 6,
+        "shakeDir": "x",
+        "sparkAngle": 10,
+        "sparkScale": 1.15
+      }
     },
     "M14P": {
       "disabled": false,
@@ -403,6 +449,13 @@
         "startTick": 4,
         "endTick": 16,
         "dxPerTick": 4
+      },
+      "feel": {
+        "hitstop": 14,
+        "shake": 6,
+        "shakeDir": "x",
+        "sparkAngle": 0,
+        "sparkScale": 1.2
       }
     },
     "M14K": {

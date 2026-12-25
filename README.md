@@ -75,6 +75,7 @@ npm run dev
 
 - **改招式**：編輯 `packs/my-pack/fighters/mina/fighter.json`。
 - **只微調數值**：用 `move-overrides.json`，不必動角色檔案，見 [docs/MOVE_OVERRIDES.md](docs/MOVE_OVERRIDES.md)。
+- **調打擊手感**：每一招都能設定停頓、震動和火花方向，見 [docs/HIT_FEEL.md](docs/HIT_FEEL.md)。
 - **換成正式圖片**：照 [art-source/README.md](art-source/README.md)，把裡面的 prompt 交給產圖 AI，再用一行指令匯入。
 - **檢查**：`npm run validate:all`。
 - **後悔了**：`npm run forge:undo` 回到上一步。

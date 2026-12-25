@@ -29,6 +29,7 @@ This skill works across Antigravity, Codex, Claude Code, and Muse with zero tool
    - This takes a snapshot, writes a balanced move set, draws temporary pixel art, and switches the pack on in `game.config.json`. The fighter is playable immediately with `npm run dev`; let the creator try it before spending time on art.
    - Personalise `packs/<packId>/fighters/<cid>/fighter.json`: move names, `bio`, `projectileDsl`, `exOverride`, `onTickFx`. A move only needs the fields you change; when you change `damage` or timing, hit counts and cancel windows follow automatically.
    - Throws: set `"throwStyle"` on `M5` and `M11` to one of the 24 styles in `docs/THROWS.md`. Pick two that look different and suit the character. The style brings its own timing; `throwImpactTick` overrides when the slam lands, and the recovery after it does not change.
+   - Hit feel: give the main heavies and specials a `"feel"` block (`docs/HIT_FEEL.md`): `sparkAngle` follows the blow (0 forward, 70-80 uppercut, -70 slam), `shakeDir` matches it, and `hitstop` suits the character (9-10 quick, 14-15 heavy). Leave light attacks alone.
    - To rebalance a fighter that already exists, or one from another pack, write `packs/<packId>/move-overrides.json` instead of editing its files (`docs/MOVE_OVERRIDES.md`).
    - A `<move>_HITS` list in `frameMap` shows a different pose for every hit of a multi-hit move. `"scaleFrom": "base"` on a sheet keeps the body the same size as in `base.png`.
    - `projectileDsl.kind` and `onTickFx.vfxClipId` must match a `clipId` in `fighter.visuals.json`.

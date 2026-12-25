@@ -71,6 +71,8 @@ You now have a playable fighter with temporary art. `--archetype` can be `shoto`
 
 To change a throw, write one name in `fighter.json`: 24 styles such as a judo overhead kick, a leg reap or a rolling human wheel. See [docs/THROWS.md](docs/THROWS.md).
 
+Each move can have its own hit pause, shake and spark direction: [docs/HIT_FEEL.md](docs/HIT_FEEL.md).
+
 To tune numbers without editing a fighter, use `move-overrides.json`: [docs/MOVE_OVERRIDES.md](docs/MOVE_OVERRIDES.md). To bring engine updates into a game you already changed: [docs/ENGINE_SYNC.md](docs/ENGINE_SYNC.md).
 
 Next:

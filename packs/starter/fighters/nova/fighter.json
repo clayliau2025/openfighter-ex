@@ -37,6 +37,32 @@
     "reachMult": 1
   },
   "moves": {
+    "5HP": {
+      "feel": {
+        "hitstop": 9,
+        "shake": 3,
+        "shakeDir": "x",
+        "sparkAngle": 0,
+        "sparkScale": 0.9
+      }
+    },
+    "2HP": {
+      "feel": {
+        "hitstop": 9,
+        "shake": 3,
+        "sparkAngle": 65,
+        "sparkScale": 0.9,
+        "shakeDir": "y"
+      }
+    },
+    "5HK": {
+      "feel": {
+        "hitstop": 10,
+        "shake": 4,
+        "shakeDir": "x",
+        "sparkAngle": 15
+      }
+    },
     "M5": {
       "name": "借力甩投",
       "throwBoxExtension": 38,
@@ -152,7 +178,13 @@
           "tick": 7,
           "sfx": "spin_whoosh"
         }
-      ]
+      ],
+      "feel": {
+        "hitstop": 10,
+        "shake": 4,
+        "sparkAngle": 70,
+        "shakeDir": "y"
+      }
     },
     "M8": {
       "disabled": false,
@@ -197,7 +229,13 @@
           "tick": 2,
           "sfx": "dash"
         }
-      ]
+      ],
+      "feel": {
+        "hitstop": 10,
+        "shake": 5,
+        "shakeDir": "x",
+        "sparkAngle": 0
+      }
     },
     "M9": {
       "disabled": false,
@@ -236,7 +274,13 @@
           "vxSet": 0,
           "sfx": "spin_whoosh"
         }
-      ]
+      ],
+      "feel": {
+        "hitstop": 11,
+        "shake": 5,
+        "sparkAngle": -60,
+        "shakeDir": "y"
+      }
     },
     "M10": {
       "disabled": false,
@@ -381,7 +425,14 @@
           "tick": 14,
           "vxSet": 0
         }
-      ]
+      ],
+      "feel": {
+        "hitstop": 11,
+        "shake": 5,
+        "shakeDir": "x",
+        "sparkAngle": 0,
+        "pushback": "snap"
+      }
     },
     "M14P": {
       "disabled": false,
