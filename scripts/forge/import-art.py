@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
-import-art.py — Checks the raw images in art-source/<fighter>/raw/, packs them into game-ready
-sheets with dark-background previews, and (with --pack) installs them into an existing fighter.
+import-art.py — Checks the raw images in art-source/<fighter>/raw/ or art-source/assists/<partner>/raw/,
+packs them into game-ready sheets with dark-background previews, and (with --pack) installs them.
+A partner that is not in the pack yet is created from the assist.json next to its art.
 """
 import argparse
 import importlib.util
@@ -87,48 +88,94 @@ def pack_portrait(src, out):
     img.crop((left, 0, left + side, side)).resize((768, 768), Image.LANCZOS).save(out, "PNG")
 
 
+def import_all(args):
+    """Each character is checked (and installed) on its own, so one bad set does not block the others."""
+    flag, wanted = ("--assist", args.assist) if args.assist else ("--fighter", args.fighter)
+    base = os.path.join(ROOT, "art-source", "assists") if args.assist else os.path.join(ROOT, "art-source")
+    ids = sorted(d for d in os.listdir(base) if os.path.isdir(os.path.join(base, d, "raw"))) if os.path.isdir(base) else []
+    command = [sys.executable, os.path.abspath(__file__), flag]
+    if args.pack:
+        # Installing takes a snapshot, so one at a time
+        failed = sum(subprocess.run([*command, i, "--pack", args.pack]).returncode != 0 for i in ids)
+    else:
+        jobs = [subprocess.Popen([*command, i], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True) for i in ids]
+        failed = 0
+        for job in jobs:
+            print(job.communicate()[0], end="", flush=True)
+            failed += job.returncode != 0
+    sys.exit(1 if failed else 0)
+
+
+def read_json(path):
+    with open(path, encoding="utf8") as fh:
+        return json.load(fh)
+
+
+def write_json(path, data):
+    with open(path, "w", encoding="utf8") as fh:
+        fh.write(json.dumps(data, indent=2, ensure_ascii=False) + "\n")
+
+
+def create_assist(cid, pack, design):
+    """First install: build the partner from the design next to the art."""
+    subprocess.run(["node", os.path.join(HERE, "scaffold.mjs"), "--assist", "--id", cid, "--name", design["spec"]["name"],
+                    "--en", design.get("uiMeta", {}).get("enName", cid.upper()), "--pack", pack],
+                   cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
+    write_json(os.path.join(ROOT, "packs", pack, "assists", cid, "assist.json"), {**design, "packId": pack})
+
+
 def main():
-    ap = argparse.ArgumentParser(description="Check and import raw fighter art")
-    ap.add_argument("--fighter", required=True, help="fighter id, or all")
-    ap.add_argument("--pack", default=None, help="install into packs/<pack>/fighters/<fighter>")
+    ap = argparse.ArgumentParser(description="Check and import raw fighter or partner art")
+    who = ap.add_mutually_exclusive_group(required=True)
+    who.add_argument("--fighter", help="fighter id, or all")
+    who.add_argument("--assist", help="partner id, or all")
+    ap.add_argument("--pack", default=None, help="install into packs/<pack>/")
     ap.add_argument("--flip-throw", default="", help="mirror these poses of throws.png, e.g. 6 or 6,8 (one fighter only)")
+    ap.add_argument("--flip-pose", default="", help="mirror these poses of a partner's sheet.png, e.g. 4 (one partner only)")
     args = ap.parse_args()
-    if not re.fullmatch(r"([1-8](,[1-8])*)?", args.flip_throw) or (args.flip_throw and args.fighter == "all"):
-        sys.exit("❌ --flip-throw 請填 1 到 8 的格號（逗號分隔），一次一位角色")
-    for value in (args.fighter, args.pack):
+    cid = args.assist or args.fighter
+    flips = args.flip_pose if args.assist else args.flip_throw
+    if (args.flip_throw and args.assist) or (args.flip_pose and args.fighter):
+        sys.exit("❌ --flip-throw 用於角色的摔技圖，--flip-pose 用於幫手的動作圖")
+    if not re.fullmatch(r"([1-8](,[1-8])*)?", flips) or (flips and cid == "all"):
+        sys.exit("❌ 要翻轉的格號請填 1 到 8（逗號分隔），一次一位")
+    for value in (cid, args.pack):
         if value is not None and not re.fullmatch(r"[a-z][a-z0-9_-]{1,31}", value):
             sys.exit(f"❌ 名稱不合規則：{value}（請用小寫英文、數字、底線）")
+    if cid == "all":
+        import_all(args)
 
-    if args.fighter == "all":
-        # Each fighter is checked (and installed) on its own, so one bad set does not block the others
-        base = os.path.join(ROOT, "art-source")
-        ids = sorted(d for d in os.listdir(base) if os.path.isdir(os.path.join(base, d, "raw")))
-        extra = ["--pack", args.pack] if args.pack else []
-        jobs = [subprocess.Popen([sys.executable, os.path.abspath(__file__), "--fighter", i], stdout=subprocess.PIPE,
-                                 stderr=subprocess.STDOUT, text=True) for i in ids] if not extra else None
-        failed = 0
-        for n, i in enumerate(ids):
-            if jobs:
-                print(jobs[n].communicate()[0], end="", flush=True)
-                failed += jobs[n].returncode != 0
-            else:
-                failed += subprocess.run([sys.executable, os.path.abspath(__file__), "--fighter", i, *extra]).returncode != 0
-        sys.exit(1 if failed else 0)
-
-    raw = os.path.join(ROOT, "art-source", args.fighter, "raw")
+    source = f"art-source/{'assists/' if args.assist else ''}{cid}"
+    raw = os.path.join(ROOT, source, "raw")
     if not os.path.isdir(raw):
-        sys.exit(f"❌ 找不到 art-source/{args.fighter}/raw/")
-    target = None
-    if args.pack:
-        target = os.path.join(ROOT, "packs", args.pack, "fighters", args.fighter)
-        if not os.path.exists(os.path.join(target, "fighter.visuals.json")):
-            sys.exit(f"❌ packs/{args.pack} 還沒有角色 {args.fighter}，請先執行 npm run forge:new-fighter")
+        sys.exit(f"❌ 找不到 {source}/raw/")
+    design_path = os.path.join(ROOT, source, "assist.json")
+    design = read_json(design_path) if args.assist and os.path.exists(design_path) else None
+    if design and not design["id"] == design["spec"]["id"] == cid:
+        sys.exit(f"❌ {source}/assist.json 的 id 與 spec.id 必須是 {cid}")
 
-    out = os.path.join(ROOT, "reports", "art", args.fighter)
+    target, create = None, False
+    if args.pack:
+        target = os.path.join(ROOT, "packs", args.pack, "assists" if args.assist else "fighters", cid)
+        if not os.path.exists(os.path.join(target, "assist.json" if args.assist else "fighter.visuals.json")):
+            create = design is not None
+            if not create:
+                hint = "forge:new-assist" if args.assist else "forge:new-fighter"
+                sys.exit(f"❌ packs/{args.pack} 還沒有 {cid}，請先執行 npm run {hint}")
+
+    if args.assist:
+        installed = design if create or not target else read_json(os.path.join(target, "assist.json"))
+        needs_vfx = bool(installed and installed.get("visuals", {}).get("vfxUrl"))
+        sheets = ["sheet"] + (["vfx"] if needs_vfx or find_raw(raw, "vfx") else [])
+    else:
+        sheets = SHEETS
+
+    label = f"assist-{cid}" if args.assist else cid
+    out = os.path.join(ROOT, "reports", "art", label)
     os.makedirs(out, exist_ok=True)
-    print(f"\n🎨 檢查 art-source/{args.fighter}/raw/\n")
+    print(f"\n🎨 檢查 {source}/raw/\n")
     ready, bad, missing = [], 0, []
-    for name in SHEETS + ["portrait"]:
+    for name in sheets + ["portrait"]:
         src = find_raw(raw, name)
         if not src:
             missing.append(name)
@@ -147,9 +194,9 @@ def main():
                         check=True, stdout=subprocess.DEVNULL)
         except (OSError, subprocess.CalledProcessError) as err:
             errors, warnings = [f"無法處理這張圖：{err}"], []
-        if not errors and name == "throws" and args.flip_throw:
-            for file in (packed, os.path.join(out, "throws_preview.png")):
-                mirror_cells(file, [int(n) for n in args.flip_throw.split(",")])
+        if not errors and flips and name == ("sheet" if args.assist else "throws"):
+            for file in (packed, os.path.join(out, f"{name}_preview.png")):
+                mirror_cells(file, [int(n) for n in flips.split(",")])
         print(f"  {'❌' if errors else '✅'} {name}")
         for line in errors + warnings:
             print(f"      - {line}")
@@ -159,7 +206,7 @@ def main():
             ready.append((name, packed))
 
     if ready:
-        print(f"\n  預覽圖：reports/art/{args.fighter}/")
+        print(f"\n  預覽圖：reports/art/{label}/")
     if bad:
         print(f"\n❌ 有 {bad} 張需要重產，沒有任何圖裝進遊戲。\n")
         sys.exit(1)
@@ -168,28 +215,34 @@ def main():
         return
     if not ready:
         sys.exit("\n❌ 沒有可以匯入的圖。\n")
+    if create and missing:
+        sys.exit("\n❌ 第一次裝進遊戲需要全部的圖，還缺：" + "、".join(missing) + "\n")
 
-    subprocess.run(["node", os.path.join(HERE, "undo.mjs"), "--snapshot"], cwd=ROOT, check=True)
+    if create:
+        create_assist(cid, args.pack, design)  # takes its own snapshot
+    else:
+        subprocess.run(["node", os.path.join(HERE, "undo.mjs"), "--snapshot"], cwd=ROOT, check=True)
     for name, packed in ready:
         with open(packed, "rb") as src, open(os.path.join(target, f"{name}.png"), "wb") as dst:
             dst.write(src.read())
-    visuals_path = os.path.join(target, "fighter.visuals.json")
-    with open(visuals_path, encoding="utf8") as fh:
-        visuals = json.load(fh)
+    manifest_path = os.path.join(target, "assist.json" if args.assist else "fighter.visuals.json")
+    manifest = read_json(manifest_path)
+    if args.assist and any(n == "vfx" for n, _ in ready) and not manifest.get("visuals", {}).get("vfxUrl"):
+        manifest.setdefault("visuals", {})["vfxUrl"] = "./vfx.png"
+        write_json(manifest_path, manifest)
     # Fighters made before throw art existed: start using it
-    if any(n == "throws" for n, _ in ready) and "THROW" not in visuals["frameMap"]:
-        if not any(s["id"] == "throws" for s in visuals["sheets"]):
-            visuals["sheets"].append({"id": "throws", "url": "./throws.png", "cols": 4, "rows": 2, "preKeyed": True,
-                                      "standRefCell": 0, "scaleFrom": "base"})
+    if args.fighter and any(n == "throws" for n, _ in ready) and "THROW" not in manifest["frameMap"]:
+        if not any(s["id"] == "throws" for s in manifest["sheets"]):
+            manifest["sheets"].append({"id": "throws", "url": "./throws.png", "cols": 4, "rows": 2, "preKeyed": True,
+                                       "standRefCell": 0, "scaleFrom": "base"})
         cells = [{"sheetId": "throws", "index": i} for i in range(8)]
-        visuals["frameMap"].update({"THROW": cells[:4], "THROWN": cells[4:]})
-        with open(visuals_path, "w", encoding="utf8") as fh:
-            fh.write(json.dumps(visuals, indent=2, ensure_ascii=False) + "\n")
-    used = json.dumps(visuals)
-    print(f"\n✅ 已裝進 packs/{args.pack}/fighters/{args.fighter}/：" + "、".join(n for n, _ in ready))
+        manifest["frameMap"].update({"THROW": cells[:4], "THROWN": cells[4:]})
+        write_json(manifest_path, manifest)
+    used = json.dumps(manifest)
+    print(f"\n✅ 已裝進 {os.path.relpath(target, ROOT)}/：" + "、".join(n for n, _ in ready))
     for name, _ in ready:
         if f"{name}.png" not in used:
-            print(f"  ⚠️  {name}.png 已放入，但 fighter.visuals.json 還沒有使用它")
+            print(f"  ⚠️  {name}.png 已放入，但 {os.path.basename(manifest_path)} 還沒有使用它")
     print("   下一步：npm run validate:all，然後 npm run dev 看效果\n")
 
 

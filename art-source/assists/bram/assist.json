@@ -1,0 +1,174 @@
+{
+  "packSchemaVersion": 1,
+  "id": "bram",
+  "packId": "starter",
+  "spec": {
+    "id": "bram",
+    "name": "阿岩",
+    "title": "懸崖攀登山羊",
+    "roleSummary": "突進／對空",
+    "crossoverTitle": "懸崖大崩落",
+    "crossoverBonusDamage": 62,
+    "cooldownTicks": 336,
+    "enterTicks": 6,
+    "exitTicks": 8,
+    "hurtbox": {
+      "w": 44,
+      "h": 54
+    },
+    "moves": [
+      {
+        "id": "bram_0",
+        "slot": 0,
+        "inputHint": "N/↓",
+        "guardLevel": "H",
+        "strength": "heavy",
+        "activeTicks": 14,
+        "recoveryTicks": 15,
+        "hitTicks": [
+          1
+        ],
+        "hits": [
+          50
+        ],
+        "chip": 7,
+        "guardDamage": 70,
+        "hitstun": 18,
+        "blockstun": 13,
+        "pushbackHit": 14,
+        "pushbackBlock": 12,
+        "juggle": {
+          "add": 1,
+          "limit": 8
+        },
+        "spawnOffsetX": 6,
+        "spawnOffsetY": 0,
+        "vxPerTick": 8,
+        "name": "頭盔直衝",
+        "kind": "melee",
+        "roleTag": "突進",
+        "startupTicks": 9,
+        "damage": 50,
+        "hitboxLocal": {
+          "x": 8,
+          "y": 12,
+          "w": 58,
+          "h": 44
+        },
+        "onHit": "knockdown",
+        "launch": {
+          "vx": 4.5,
+          "vy": 3.5
+        },
+        "calloutText": "咩——！"
+      },
+      {
+        "id": "bram_1",
+        "slot": 1,
+        "inputHint": "→",
+        "guardLevel": "M",
+        "strength": "heavy",
+        "activeTicks": 12,
+        "recoveryTicks": 15,
+        "hitTicks": [
+          1
+        ],
+        "hits": [
+          46
+        ],
+        "chip": 7,
+        "guardDamage": 70,
+        "hitstun": 18,
+        "blockstun": 13,
+        "pushbackHit": 14,
+        "pushbackBlock": 12,
+        "juggle": {
+          "add": 1,
+          "limit": 8
+        },
+        "spawnOffsetX": 10,
+        "spawnOffsetY": 0,
+        "vxPerTick": 6,
+        "name": "跳崖踩踏",
+        "kind": "melee",
+        "roleTag": "中段",
+        "startupTicks": 18,
+        "damage": 46,
+        "hitboxLocal": {
+          "x": 6,
+          "y": 10,
+          "w": 52,
+          "h": 62
+        },
+        "onHit": "stand",
+        "calloutText": "咩！"
+      },
+      {
+        "id": "bram_2",
+        "slot": 2,
+        "inputHint": "←",
+        "guardLevel": "H",
+        "strength": "heavy",
+        "activeTicks": 10,
+        "recoveryTicks": 15,
+        "hitTicks": [
+          1
+        ],
+        "hits": [
+          48
+        ],
+        "chip": 7,
+        "guardDamage": 70,
+        "hitstun": 18,
+        "blockstun": 13,
+        "pushbackHit": 14,
+        "pushbackBlock": 12,
+        "juggle": {
+          "add": 1,
+          "limit": 8
+        },
+        "spawnOffsetX": 30,
+        "spawnOffsetY": 0,
+        "vxPerTick": 0,
+        "name": "挑角上頂",
+        "kind": "antiair",
+        "roleTag": "對空",
+        "startupTicks": 8,
+        "damage": 48,
+        "hitboxLocal": {
+          "x": -14,
+          "y": 30,
+          "w": 74,
+          "h": 112
+        },
+        "onHit": "launch",
+        "launch": {
+          "vx": 2,
+          "vy": 6.4
+        },
+        "calloutText": "咩咩！"
+      }
+    ]
+  },
+  "uiMeta": {
+    "enName": "BRAM",
+    "shortName": "阿岩",
+    "emblem": "▲",
+    "color": "#ef4444",
+    "bg1": "#5a1616",
+    "bg2": "#1c0707",
+    "tierLabel": "PARTNER",
+    "roleBadge": "Strike / Anti-Air",
+    "slotRoles": [
+      "突進",
+      "中段",
+      "對空"
+    ],
+    "portraitUrl": "./portrait.png"
+  },
+  "visuals": {
+    "sheetUrl": "./sheet.png",
+    "portraitUrl": "./portrait.png",
+    "targetHeight": 112
+  }
+}

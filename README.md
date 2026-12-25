@@ -135,7 +135,7 @@ npm run deploy
 | :-- | :-- |
 | `src/` | 引擎 |
 | `packs/` | 角色、場地、幫手 |
-| `art-source/` | 角色設定、產圖 prompt 與原稿 |
+| `art-source/` | 角色與幫手的設定、產圖 prompt 與原稿 |
 | `scripts/forge/` | 製作與檢查工具 |
 | `.agents/skills/` | 給 AI 工具的製作流程 |
 

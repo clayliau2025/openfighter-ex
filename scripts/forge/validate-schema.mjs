@@ -151,7 +151,9 @@ function walkPacks(errors, warnings) {
     if (a.spec.id !== a.id) errors.push(`[${label}] spec.id 必須與 id 相同`);
     if (a.spec.moves?.length !== 3) errors.push(`[${label}] 需要剛好 3 個招式（N/↓、→、←）`);
     if (!a.visuals?.sheetUrl) warnings.push(`[${label}] 沒有 visuals.sheetUrl，夥伴不會有畫面`);
-    for (const url of [a.visuals?.sheetUrl, a.visuals?.portraitUrl, a.uiMeta?.portraitUrl]) checkRef(c.dir, url, label, errors);
+    for (const url of [a.visuals?.sheetUrl, a.visuals?.portraitUrl, a.visuals?.vfxUrl, a.uiMeta?.portraitUrl]) checkRef(c.dir, url, label, errors);
+    const usesShot = a.spec.moves?.some((m) => m.projectile?.kind === `${a.id}_shot`);
+    if (usesShot && !a.visuals?.vfxUrl) warnings.push(`[${label}] 招式使用 ${a.id}_shot，但沒有 visuals.vfxUrl，會顯示通用特效`);
   });
   return checked;
 }

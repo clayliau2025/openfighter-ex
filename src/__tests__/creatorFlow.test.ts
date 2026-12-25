@@ -131,6 +131,52 @@ for i in (0, 4):
     expect(fs.readFileSync(installed).equals(before)).toBe(true);
   });
 
+  it('creates a partner from its design once all of its art passes', { timeout: 60_000 }, () => {
+    const source = inProject('art-source', 'assists', 'pip');
+    const raw = path.join(source, 'raw');
+    fs.mkdirSync(raw, { recursive: true });
+    fs.copyFileSync(path.join(process.cwd(), 'art-source', 'assists', 'pip', 'assist.json'), path.join(source, 'assist.json'));
+    const draw = (name: string) =>
+      spawnSync('python3', ['-c', `
+import sys
+from PIL import Image, ImageDraw
+im = Image.new('RGB', (1600, 900), (0, 255, 0)); d = ImageDraw.Draw(im)
+for i in range(8):
+    x, y = i % 4 * 400 + 200, i // 4 * 450 + 420
+    d.rectangle((x - 60, y - 300, x, y), fill=(200, 60, 60)); d.rectangle((x, y - 300, x + 60, y), fill=(60, 60, 200))
+im.save(sys.argv[1])`, path.join(raw, `${name}.png`)]);
+    const run = (...args: string[]) => {
+      const res = spawnSync('python3', [inProject('scripts', 'forge', 'import-art.py'), '--assist', 'pip', '--pack', 'my-pack', ...args], { cwd: project, encoding: 'utf8' });
+      return { ok: res.status === 0, out: `${res.stdout}${res.stderr}` };
+    };
+    const dir = inProject('packs', 'my-pack', 'assists', 'pip');
+    draw('sheet');
+    draw('portrait');
+    const partial = run();
+    expect(partial.ok).toBe(false);
+    expect(partial.out).toContain('vfx');
+    expect(fs.existsSync(dir)).toBe(false);
+
+    draw('vfx');
+    const full = run('--flip-pose', '3');
+    expect(full.ok, full.out).toBe(true);
+    const manifest = readJson(path.join(dir, 'assist.json'));
+    expect(manifest.packId).toBe('my-pack');
+    expect(manifest.spec.moves[0].projectile.kind).toBe('pip_shot');
+    // Only pose 3 is mirrored: its red half is now on the right
+    const redFirst = spawnSync('python3', ['-c', `
+import sys
+from PIL import Image
+im = Image.open(sys.argv[1]).convert('RGB')
+print([im.getpixel((i % 4 * 256 + 118, i // 4 * 256 + 180))[0] > 150 for i in range(4)])`, path.join(dir, 'sheet.png')], { encoding: 'utf8' });
+    expect(redFirst.stdout.trim()).toBe('[True, True, False, True]');
+    const schema = forge('validate-schema.mjs');
+    expect(schema.ok, schema.out).toBe(true);
+    expect(schema.out).not.toContain('pip_shot');
+    expect(forge('undo.mjs', '--restore').ok).toBe(true);
+    expect(fs.existsSync(dir)).toBe(false);
+  });
+
   it('undo steps back through every scaffold, including the very first one, and can be reversed', () => {
     const has = (kind: string, id: string) => fs.existsSync(inProject('packs', 'my-pack', kind, id));
     expect(forge('undo.mjs', '--restore').ok).toBe(true);

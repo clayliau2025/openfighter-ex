@@ -69,6 +69,7 @@ function collectJobs() {
     if (!fs.existsSync(c.manifestPath)) continue;
     const a = readJson(c.manifestPath);
     add(c.dir, a.visuals?.sheetUrl, { kind: 'sprite', cols: 4, rows: 2, foot: [0] });
+    add(c.dir, a.visuals?.vfxUrl, { kind: 'vfx', cols: 4, rows: 2, foot: [] });
     for (const url of [a.visuals?.portraitUrl, a.uiMeta?.portraitUrl]) add(c.dir, url, { kind: 'picture' });
   }
   for (const c of listContent('stage')) {

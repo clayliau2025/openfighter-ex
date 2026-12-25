@@ -46,6 +46,8 @@ function createCanvas(w: number, h: number): HTMLCanvasElement {
 function removeGrayBackground(imgData: ImageData): void {
   const { width: w, height: h, data } = imgData;
   const total = w * h;
+  // Imported sheets are already cut out; keying them again would eat grey costumes and metal
+  if ([0, w - 1, (h - 1) * w, total - 1].every((p) => data[p * 4 + 3] === 0)) return;
 
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {

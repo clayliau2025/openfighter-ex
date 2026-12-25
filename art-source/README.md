@@ -4,6 +4,8 @@
 
 四位入門角色 Kai、Nova、Volt、Titan 同時也是範例：想做自己的角色，複製其中一個資料夾改掉就行。
 
+幫手（場外支援的夥伴）有自己的說明：[assists/README.md](assists/README.md)。
+
 ## 檔案說明
 
 | 檔案 | 用途 |
