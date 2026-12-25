@@ -2,6 +2,8 @@
 
 **繁體中文** ・ [English](README.en.md)
 
+由 **CLAYININDER STUDIO** 製作 ・ [**線上試玩**](https://clayliau2025.github.io/openfighter-ex/)
+
 開源的 2.5D 像素格鬥遊戲引擎。角色、場地、幫手都用 JSON 和圖片加入，不用改引擎程式；也附上 AI 工具看得懂的製作流程，可以請 AI 陪你一起做。
 
 ![實際對戰畫面](docs/images/gameplay.gif)

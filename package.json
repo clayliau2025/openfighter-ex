@@ -2,6 +2,7 @@
   "name": "openfighter-ex",
   "version": "0.1.0",
   "description": "Open-source 2.5D pixel fighting game engine. Add fighters, stages and assists with JSON and images.",
+  "author": "CLAYININDER STUDIO",
   "license": "MIT",
   "private": true,
   "engines": {

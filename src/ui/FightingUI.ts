@@ -1914,6 +1914,7 @@ export class FightingUI {
         <div class="sf-title-footer">
           ${this.hasPlayableContent() ? '' : `<span class="title-empty-hint">${NO_CONTENT_HINT}</span>`}
           <span class="sf-insert-coin">CREDIT 99 &nbsp;·&nbsp; ↑↓ 選擇 / ENTER 確認</span>
+          ${GAME_CONFIG.studio ? `<span class="title-studio">${escapeHtml(GAME_CONFIG.studio)}</span>` : ''}
         </div>
       </div>
     `;

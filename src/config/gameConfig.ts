@@ -17,6 +17,8 @@ export interface PerformanceConfig {
 export interface GameConfig {
   title: string;
   subtitle: string;
+  /** Maker's name on the title screen; leave it out to show none. */
+  studio?: string;
   slug: string;
   locale: string;
   activePacks: string[];

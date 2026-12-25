@@ -1,5 +1,7 @@
 # NOTICE
 
+OpenFighter EX 由 **CLAYININDER STUDIO** 製作。 / Made by **CLAYININDER STUDIO**.
+
 ## 授權範圍
 
 | 內容 | 授權 |

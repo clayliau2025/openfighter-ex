@@ -2,6 +2,8 @@
 
 [繁體中文](README.md) ・ **English**
 
+By **CLAYININDER STUDIO** ・ [**Play online**](https://clayliau2025.github.io/openfighter-ex/)
+
 An open-source 2.5D pixel fighting game engine. You add fighters, stages and assists with JSON and images, without touching engine code. It also ships workflows that AI coding tools can follow, so an AI can build a fighter with you.
 
 ![Gameplay](docs/images/gameplay.gif)
