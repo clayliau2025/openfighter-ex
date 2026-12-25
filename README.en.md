@@ -80,7 +80,13 @@ GitHub Pages hosts a public site for free:
 1. In your repository, open **Settings → Pages** and set Source to **GitHub Actions**.
 2. Push to `main`, or run **Deploy to GitHub Pages** from the Actions tab.
 
-`packs/my-pack` is private and never uploaded. Put fighters you want to publish in another pack (for example `--pack my-heroes`), then set `visibility` to `"public"` and fill in `license` in its `pack.json`. If either is missing, the deploy stops and nothing goes public. Check on your own computer first:
+`packs/my-pack` is private and never uploaded. To publish the fighters in it, rename it first:
+
+```bash
+npm run forge:move-pack -- --from my-pack --to my-heroes
+```
+
+Then open `packs/my-heroes/pack.json`, set `visibility` to `"public"` and fill in `license` (for example `"CC0-1.0"`). If either is missing, the deploy stops and nothing goes public. Check on your own computer first:
 
 ```bash
 npm run check:public

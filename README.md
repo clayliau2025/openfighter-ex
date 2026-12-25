@@ -80,7 +80,13 @@ GitHub Pages 是免費的公開網站：
 1. 到專案的 **Settings → Pages**，Source 選 **GitHub Actions**。
 2. 推送到 `main`，或在 Actions 頁手動執行 **Deploy to GitHub Pages**。
 
-`packs/my-pack` 是私人資料夾，不會上傳。要公開的角色請放進別的內容包（例如 `--pack my-heroes`），並在它的 `pack.json` 把 `visibility` 改成 `"public"`、填好 `license`。少了任何一項，部署會停下來，不會公開任何東西。先在自己電腦確認：
+`packs/my-pack` 是私人資料夾，不會上傳。要公開裡面的角色，先把它改名：
+
+```bash
+npm run forge:move-pack -- --from my-pack --to my-heroes
+```
+
+再打開 `packs/my-heroes/pack.json`，把 `visibility` 改成 `"public"`，並填好 `license`（例如 `"CC0-1.0"`）。少了任何一項，部署會停下來，不會公開任何東西。先在自己電腦確認：
 
 ```bash
 npm run check:public
@@ -122,4 +128,4 @@ npm run deploy
 
 引擎採 [MIT](LICENSE)；`packs/starter/` 與 `art-source/` 採 [CC0 1.0](packs/starter/LICENSE)，可以自由使用、不必標示出處。入門角色的圖片由 Google Gemini 生成。你自己做的內容屬於你。細節見 [NOTICE.md](NOTICE.md)。
 
-想幫忙請看 [CONTRIBUTING.md](CONTRIBUTING.md)。
+想幫忙請看 [CONTRIBUTING.md](CONTRIBUTING.md)。未來方向與類似專案的比較在 [docs/SIMILAR_PROJECTS.md](docs/SIMILAR_PROJECTS.md)。

@@ -142,7 +142,7 @@ function walkPacks(errors, warnings) {
 function checkActivation(gc, errors, warnings) {
   const onDisk = new Set(listPackIds());
   for (const id of gc.activePacks ?? []) {
-    if (!onDisk.has(id)) errors.push(`[game.config.json] activePacks 啟用了不存在的內容包 "${id}"`);
+    if (!onDisk.has(id)) errors.push(`[game.config.json] activePacks 啟用了不存在的內容包 "${id}"。packs/my-pack 與 packs/private-* 不會上傳到 GitHub；要一起上傳請先用 npm run forge:move-pack 改名，否則請從 activePacks 移除`);
   }
   for (const id of onDisk) {
     if (!(gc.activePacks ?? []).includes(id)) warnings.push(`[game.config.json] 內容包 "${id}" 未啟用，不會出現在遊戲中`);

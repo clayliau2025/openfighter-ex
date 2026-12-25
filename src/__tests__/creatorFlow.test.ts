@@ -145,6 +145,27 @@ for i in (0, 4):
     expect(forge('undo.mjs', '--restore', safety).ok).toBe(true);
     expect(has('fighters', 'nova_test')).toBe(true);
   });
+
+  it('keeps private packs out of public deploys until they are moved, marked and licensed', { timeout: 60_000 }, () => {
+    spawnSync('git', ['init', '-q'], { cwd: project });
+    const packJson = (id: string) => inProject('packs', id, 'pack.json');
+    const publish = (id: string) => fs.writeFileSync(packJson(id), JSON.stringify({ ...readJson(packJson(id)), visibility: 'public', license: 'CC0-1.0' }));
+    const id = readJson(inProject('game.config.json')).activePacks[0];
+    expect(id).toBe('my-pack');
+    publish(id);
+    expect(forge('check-public.mjs').out).toContain('不會上傳到 GitHub');
+
+    expect(forge('move-pack.mjs', '--from', 'my-pack', '--to', '../escape').ok).toBe(false);
+    expect(forge('move-pack.mjs', '--from', 'my-pack', '--to', 'my-heroes').ok).toBe(true);
+    expect(fs.existsSync(inProject('packs', 'my-pack'))).toBe(false);
+    expect(readJson(inProject('game.config.json')).activePacks).toEqual(['my-heroes']);
+    expect(forge('validate-schema.mjs').out).not.toContain('必須與內容包'); // every packId was updated
+    const res = forge('check-public.mjs');
+    expect(res.ok, res.out).toBe(true);
+
+    expect(forge('undo.mjs', '--restore').ok).toBe(true);
+    expect(fs.existsSync(packJson('my-pack'))).toBe(true);
+  });
 });
 
 describe('pack assets and move overrides', () => {

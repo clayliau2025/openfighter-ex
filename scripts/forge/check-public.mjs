@@ -2,7 +2,7 @@
  * check-public.mjs — Stops a public deploy that would expose private content.
  * The site has no password, so everything in the active packs is visible to anyone.
  */
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -19,6 +19,10 @@ for (const id of config.activePacks ?? []) {
   const rel = `packs/${id}/pack.json`;
   if (!fs.existsSync(path.join(ROOT, rel))) {
     errors.push(`找不到內容包 "${id}"。它可能被 .gitignore 排除而沒有上傳（packs/my-pack 與 packs/private-* 一律不上傳）。`);
+    continue;
+  }
+  if (spawnSync('git', ['check-ignore', '-q', rel], { cwd: ROOT }).status === 0) {
+    errors.push(`內容包 "${id}" 不會上傳到 GitHub。要公開請先改名：npm run forge:move-pack -- --from ${id} --to my-heroes；不公開就從 game.config.json 的 activePacks 移除。`);
     continue;
   }
   const pack = readJson(rel);

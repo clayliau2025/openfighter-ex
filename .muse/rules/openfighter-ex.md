@@ -18,6 +18,7 @@ This repository is powered by **OpenFighter EX** (48Hz deterministic 2.5D pixel 
 - Voice synthesis / mastering: `npm run forge:voice`
 - Concept art, marketing posters & gameplay short: `npm run forge:concept`, `npm run forge:marketing`
 - Snapshot / rollback: `npm run forge:snapshot`, `npm run forge:undo`
+- Rename a pack, e.g. to publish what is in the never-uploaded `packs/my-pack`: `npm run forge:move-pack -- --from my-pack --to <packId>`
 - Check that nothing private would go public: `npm run check:public` (runs before every public deploy)
 - Sync cross-agent adapters: `npm run agent:sync`
 - Build & tests: `npx tsc --noEmit && npm run build && NODE_OPTIONS="--expose-gc" npx vitest run`

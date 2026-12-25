@@ -33,6 +33,7 @@
     "forge:snapshot": "node scripts/forge/undo.mjs --snapshot",
     "forge:undo": "node scripts/forge/undo.mjs --restore",
     "forge:upgrade-pack": "node scripts/forge/upgrade-pack.mjs",
+    "forge:move-pack": "node scripts/forge/move-pack.mjs",
     "forge:new-fighter": "node scripts/forge/scaffold.mjs --fighter",
     "forge:new-stage": "node scripts/forge/scaffold.mjs --stage",
     "forge:new-assist": "node scripts/forge/scaffold.mjs --assist",
