@@ -1,0 +1,26 @@
+{
+  "title": "OpenFighter EX",
+  "subtitle": "打造你自己的 2.5D 像素格鬥",
+  "slug": "openfighter-ex",
+  "locale": "zh-TW",
+  "activePacks": [
+    "starter"
+  ],
+  "defaults": {
+    "p1Char": "kai",
+    "p2Char": "kai",
+    "p1Assist": "",
+    "p2Assist": "",
+    "stageId": "rooftop_dusk",
+    "bossCharId": ""
+  },
+  "performance": {
+    "preset": "console_mobile",
+    "vramBudgetMB": 112,
+    "enforcement": "error",
+    "maxResidentFighters": 2,
+    "maxResidentStages": 1,
+    "maxResidentAssists": 2,
+    "vfxOutSize": 192
+  }
+}

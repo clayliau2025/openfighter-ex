@@ -1,0 +1,36 @@
+{
+  "packSchemaVersion": 1,
+  "id": "rooftop_dusk",
+  "packId": "starter",
+  "name": "黃昏天台",
+  "badge": "ROOFTOP DUSK",
+  "desc": "自訂對戰舞台",
+  "source": {
+    "url": "./stage_bg.png",
+    "sw": 1344,
+    "sh": 756,
+    "mode": "opaque"
+  },
+  "topFill": "#202654",
+  "visualConfig": {
+    "horizonY": 204,
+    "groundY": 314,
+    "floorTopY": 244,
+    "reflectionAlpha": 0.14
+  },
+  "metrics": {
+    "horizonY": 204,
+    "groundY": 314,
+    "floorTopY": 244,
+    "reflectionAlpha": 0.14,
+    "shadowScaleX": 1,
+    "shadowScaleY": 0.3
+  },
+  "lighting": {
+    "shadowRgb": "15, 23, 42",
+    "ambientTint": "#ffc78a",
+    "ambientAlpha": 0.08,
+    "rimColor": "#ffe2aa",
+    "rimAlpha": 0.18
+  }
+}

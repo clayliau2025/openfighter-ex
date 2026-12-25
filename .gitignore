@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+__pycache__/
+.vite/
+.env
+.env.*
+!.env.example
+.wrangler/
+.cache/
+raw-photos/
+reports/
+.forge-backups/
+packs/private-*
+packs/my-pack/

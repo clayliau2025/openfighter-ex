@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="theme-color" content="#0b1020" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230b1020'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-size='36' font-weight='900' fill='%23facc15' font-family='sans-serif'%3EEX%3C/text%3E%3C/svg%3E" />
+    <title>OpenFighter EX | 2.5D 像素格鬥引擎</title>
+  </head>
+  <body>
+    <div id="app">
+      <div id="stage-viewport">
+        <canvas
+          id="game-canvas"
+          width="640"
+          height="360"
+          aria-label="2.5D 像素格鬥畫面"
+        ></canvas>
+        <canvas
+          id="vfx-canvas"
+          width="1280"
+          height="720"
+          aria-hidden="true"
+        ></canvas>
+
+        <!-- Battle HUD -->
+        <div id="battle-hud" class="hidden">
+          <div class="hud-top-row">
+            <!-- P1 Block -->
+            <div class="hud-player-block hud-p1">
+              <div class="hud-portrait-frame p1-frame">
+                <span class="hud-slot-tag p1-tag">PLAYER 1</span>
+                <canvas id="hud-p1-portrait" width="48" height="48"></canvas>
+              </div>
+              <div class="hud-bars-col">
+                <div class="hud-hp-outer">
+                  <div class="hud-hp-trail p1-trail" id="hud-p1-hp-trail"></div>
+                  <div class="hud-hp-fill p1-fill" id="hud-p1-hp-fill"></div>
+                </div>
+                <div class="hud-guard-outer">
+                  <div class="hud-guard-fill p1-guard" id="hud-p1-guard"></div>
+                </div>
+                <div class="hud-name-rounds">
+                  <span class="hud-char-name" id="hud-p1-name">P1</span>
+                  <div class="hud-rounds-dots" id="hud-p1-rounds"></div>
+                </div>
+                <div class="hud-assist-cluster p1" id="hud-p1-assist">
+                  <div class="hud-assist-avatar-wrap">
+                    <canvas id="hud-p1-assist-avatar" width="34" height="34"></canvas>
+                    <span class="hud-assist-key" id="hud-p1-assist-key">T</span>
+                  </div>
+                  <div class="hud-assist-info">
+                    <div class="hud-assist-top">
+                      <span class="hud-assist-name" id="hud-p1-assist-name">PARTNER</span>
+                      <span class="hud-assist-status" id="hud-p1-assist-status">READY</span>
+                    </div>
+                    <div class="hud-assist-cd-track">
+                      <div class="hud-assist-cd-fill" id="hud-p1-assist-cd"></div>
+                    </div>
+                  </div>
+                  <div class="hud-assist-callout hidden" id="hud-p1-assist-callout"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Center Timer & Utility -->
+            <div class="hud-center-col">
+              <div class="hud-timer" id="hud-timer">99</div>
+              <div class="hud-stage-mini" id="hud-stage-name">STAGE</div>
+            </div>
+
+            <!-- P2 Block -->
+            <div class="hud-player-block hud-p2">
+              <div class="hud-bars-col">
+                <div class="hud-hp-outer">
+                  <div class="hud-hp-trail p2-trail" id="hud-p2-hp-trail"></div>
+                  <div class="hud-hp-fill p2-fill" id="hud-p2-hp-fill"></div>
+                </div>
+                <div class="hud-guard-outer">
+                  <div class="hud-guard-fill p2-guard" id="hud-p2-guard"></div>
+                </div>
+                <div class="hud-name-rounds p2-align">
+                  <div class="hud-rounds-dots" id="hud-p2-rounds"></div>
+                  <span class="hud-char-name" id="hud-p2-name">P2</span>
+                </div>
+                <div class="hud-assist-cluster p2" id="hud-p2-assist">
+                  <div class="hud-assist-callout hidden" id="hud-p2-assist-callout"></div>
+                  <div class="hud-assist-info">
+                    <div class="hud-assist-top">
+                      <span class="hud-assist-status" id="hud-p2-assist-status">READY</span>
+                      <span class="hud-assist-name" id="hud-p2-assist-name">PARTNER</span>
+                    </div>
+                    <div class="hud-assist-cd-track">
+                      <div class="hud-assist-cd-fill" id="hud-p2-assist-cd"></div>
+                    </div>
+                  </div>
+                  <div class="hud-assist-avatar-wrap">
+                    <canvas id="hud-p2-assist-avatar" width="34" height="34"></canvas>
+                    <span class="hud-assist-key" id="hud-p2-assist-key">[</span>
+                  </div>
+                </div>
+              </div>
+              <div class="hud-portrait-frame p2-frame">
+                <span class="hud-slot-tag p2-tag" id="hud-p2-slot-tag">PLAYER 2</span>
+                <canvas id="hud-p2-portrait" width="48" height="48"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Top-right quick controls -->
+          <div class="hud-utility-bar">
+            <button id="btn-audio-unlock" class="hud-icon-btn unlock-badge hidden" type="button" title="點擊啟用音效">
+              🔇 點擊啟用音效
+            </button>
+            <button id="btn-hitbox-toggle" class="hud-icon-btn hidden" type="button" title="切換判定框顯示">
+              📦 框
+            </button>
+            <button id="btn-fullscreen" class="hud-icon-btn" type="button" aria-label="切換全螢幕" title="全螢幕">⛶</button>
+            <button id="btn-mute" class="hud-icon-btn" type="button" aria-label="靜音切換">🔊</button>
+            <button id="btn-pause" class="hud-icon-btn" type="button" aria-label="暫停">⏸</button>
+          </div>
+
+          <!-- Floating Combo Counters (with DMG xx% scaling) -->
+          <div class="hud-combo hud-combo-p1 hidden" id="hud-p1-combo">
+            <div class="combo-main"><span class="combo-num" id="hud-p1-combo-num">2</span> <span class="combo-label">HITS COMBO!</span></div>
+            <div class="combo-scale" id="hud-p1-combo-scale">DMG 90%</div>
+          </div>
+          <div class="hud-combo hud-combo-p2 hidden" id="hud-p2-combo">
+            <div class="combo-main"><span class="combo-num" id="hud-p2-combo-num">2</span> <span class="combo-label">HITS COMBO!</span></div>
+            <div class="combo-scale" id="hud-p2-combo-scale">DMG 90%</div>
+          </div>
+
+          <!-- Round / Fight Banner -->
+          <div class="hud-round-banner hidden" id="hud-round-banner">ROUND 1</div>
+
+          <!-- Training Frame Info Bar -->
+          <div class="hud-training-bar hidden" id="hud-training-bar"></div>
+
+          <!-- Training Input History Strip -->
+          <div class="hud-input-history hidden" id="hud-input-history"></div>
+
+          <!-- Bottom Decoupled MAX Burst (0-1000) / SUPER 3-Bar (0-3000) Meters -->
+          <div class="hud-bottom-meters">
+            <div class="meter-cluster meter-p1" id="hud-p1-meter">
+              <div class="meter-row" title="MAX 爆氣強化槽（滿格按 E / 點擊 MAX：8秒攻擊+18%、破防+25%、EX半價）">
+                <span class="meter-tag max-tag">MAX</span>
+                <div class="meter-track max-track">
+                  <div class="meter-fill max-fill" id="hud-p1-max-fill"></div>
+                  <span class="meter-max-hint" id="hud-p1-max-hint"></span>
+                </div>
+                <span class="meter-stocks super-stocks" id="hud-p1-stocks">0</span>
+              </div>
+              <div class="meter-row" title="SUPER 必殺槽（1格 Lv1 / 2格 Lv2 / 3格 Lv3 超必殺・1格 EX／幫手反擊）">
+                <span class="meter-tag super-tag">SUPER</span>
+                <div class="meter-track">
+                  <div class="meter-fill super-fill" id="hud-p1-super-fill"></div>
+                  <div class="meter-seg s1"></div>
+                  <div class="meter-seg s2"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="meter-cluster meter-p2" id="hud-p2-meter">
+              <div class="meter-row" title="MAX 爆氣強化槽（滿格按 ] ：8秒攻擊+18%、破防+25%、EX半價）">
+                <span class="meter-stocks super-stocks" id="hud-p2-stocks">0</span>
+                <div class="meter-track max-track">
+                  <div class="meter-fill max-fill p2-dir" id="hud-p2-max-fill"></div>
+                  <span class="meter-max-hint" id="hud-p2-max-hint"></span>
+                </div>
+                <span class="meter-tag max-tag">MAX</span>
+              </div>
+              <div class="meter-row" title="SUPER 必殺槽（1格 Lv1 / 2格 Lv2 / 3格 Lv3 超必殺・1格 EX／幫手反擊）">
+                <div class="meter-track">
+                  <div class="meter-fill super-fill p2-dir" id="hud-p2-super-fill"></div>
+                  <div class="meter-seg s1"></div>
+                  <div class="meter-seg s2"></div>
+                </div>
+                <span class="meter-tag super-tag">SUPER</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile Touch Arcade Controls (Modern 4+1 Arc default + Classic 6-Button toggle) -->
+        <div id="touch-controls" class="hidden mode-modern" aria-label="手機觸控格鬥搖桿與按鍵">
+          <div class="touch-left" id="touch-left-zone">
+            <div class="touch-stick-base" id="touch-stick">
+              <div class="touch-stick-cross"></div>
+              <div class="touch-stick-knob" id="touch-stick-knob"></div>
+            </div>
+          </div>
+          <div class="touch-right-modern">
+            <button class="touch-btn t-super" data-modern="SUPER" type="button">SUPER<span>大絕</span></button>
+            <button class="touch-btn t-max" data-btn="maxBurst" type="button">MAX<span>爆氣</span></button>
+            <button class="touch-btn t-assist t-modern-assist" data-btn="macroAssist" type="button">幫手<span>ASSIST</span></button>
+            <button class="touch-btn t-sp" data-modern="SP" type="button">SP<span>方向必殺</span></button>
+            <button class="touch-btn t-heavy" data-modern="K" type="button">腳<span>輕→重腳</span></button>
+            <button class="touch-btn t-auto" data-modern="P" type="button">拳<span>輕→重拳</span></button>
+            <button class="touch-btn t-throw t-modern-throw" data-btn="macroThrow" type="button">摔<span>投技</span></button>
+          </div>
+          <div class="touch-right-6btn">
+            <button class="touch-btn t-lp" data-btn="LP" type="button">LP<span>輕拳</span></button>
+            <button class="touch-btn t-mp" data-btn="MP" type="button">MP<span>中拳</span></button>
+            <button class="touch-btn t-hp" data-btn="HP" type="button">HP<span>重拳</span></button>
+            <button class="touch-btn t-throw" data-btn="macroThrow" type="button">投<span>LP+LK</span></button>
+            <button class="touch-btn t-lk" data-btn="LK" type="button">LK<span>輕腳</span></button>
+            <button class="touch-btn t-mk" data-btn="MK" type="button">MK<span>中腳</span></button>
+            <button class="touch-btn t-hk" data-btn="HK" type="button">HK<span>重腳</span></button>
+            <button class="touch-btn t-assist" data-btn="macroAssist" type="button">幫手<span>ASSIST</span></button>
+          </div>
+        </div>
+
+        <!-- Screen Layer: Title / Character Select / Settings / Result -->
+        <div id="ui-layer"></div>
+
+        <!-- Accessible Modal Dialog for Pause / Controls / Move List -->
+        <dialog id="game-modal" class="game-modal">
+          <div class="modal-card" id="modal-content"></div>
+        </dialog>
+
+        <!-- Toast Notice -->
+        <div id="toast-bar" class="toast-bar hidden" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,97 @@
+{
+  "version": "1",
+  "fighters": {
+    "test_shoto": "c66903b7a1a56f8b1ed6b34b",
+    "test_rushdown": "2d0e549bfacc3aa24851feaf",
+    "test_zoner": "468fa9c701df12f951c66dde",
+    "test_grappler": "5cb9eeb764d46b6412002547",
+    "test_trickster": "c1b9c8adaaf63661a75b24f9",
+    "test_boss": "7b2cb8f59dafa7df851ba6af",
+    "test_cinematic": "c49bba130ee7a5f9cf14276f"
+  },
+  "partners": {
+    "test_pal": "f2bdc562413b2a0488ffc6a8",
+    "test_medic": "e65fc0c59552932c1f9d3328"
+  },
+  "scripted": {
+    "test_shoto": "f5708b1ef627329fe5485b82",
+    "test_rushdown": "20a6fba1d695702cf7a05b49",
+    "test_zoner": "b4da6dbcb9c074f44ed5d7cd",
+    "test_grappler": "5013ca85727939a00742658b",
+    "test_trickster": "5afe0de5ebe65d57f026e149",
+    "test_boss": "355b8380ff8c56750c4bb731",
+    "test_cinematic": "7205328d09a634fd015ab36a"
+  },
+  "matches": {
+    "test_shoto vs test_zoner": [
+      "8ff69e413cb9",
+      "fb0aac22ed8b",
+      "9280e474af0b",
+      "649b36dccd69",
+      "be3ae792370c",
+      "62b247f1d3cd",
+      "795978b5d3f9",
+      "886cceeecbf6"
+    ],
+    "test_rushdown vs test_boss": [
+      "7a41e434f1c2",
+      "5327c3f5ab70",
+      "fea40dbe6047",
+      "89df14d5b427",
+      "e32d3818e626",
+      "5272df6ae4f7",
+      "1c50797336e0",
+      "1432e228c5c8"
+    ],
+    "test_zoner vs test_rushdown": [
+      "aa8fb145d1a2",
+      "a1f02e85f27b",
+      "220668fc6b62",
+      "07eebdaaefc2",
+      "ad76789b015e",
+      "0066fb30bd7a",
+      "971b85d5d524",
+      "8b9a5f7cd294"
+    ],
+    "test_grappler vs test_trickster": [
+      "7287bf97ca2b",
+      "39d4f01378bb",
+      "e781dc689593",
+      "f6302e19d565",
+      "ba0d754e147a",
+      "215c95551047",
+      "f9941c1d5e86",
+      "c06df1af6037"
+    ],
+    "test_trickster vs test_shoto": [
+      "12013a96bbac",
+      "44210d6e51a8",
+      "1e1e360d23cf",
+      "f2d09330ba54",
+      "a339932b1ff7",
+      "87ab573ff773",
+      "ac1f0f4bf30f",
+      "95586fe6604d"
+    ],
+    "test_boss vs test_grappler": [
+      "9baf6d6437cd",
+      "22598aee0ed2",
+      "28e356a443c8",
+      "d2ae262a58dc",
+      "a21481cffe4a",
+      "6c805359fb80",
+      "81059f3534c7",
+      "311d153eb0de"
+    ],
+    "test_cinematic vs test_cinematic": [
+      "3d0c90744bf1",
+      "d509df496572",
+      "9719fb6277b9",
+      "4f63bd19ebf4",
+      "5d9248885770",
+      "cc46d95cd838",
+      "5ebf412b7c6d",
+      "a2e8ed4c25f4"
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "configVersion": 1,
+  "agentPlatform": "antigravity",
+  "visibility": "public",
+  "locale": "zh-TW",
+  "providers": {
+    "image": "agent-native",
+    "voice": "edge-tts",
+    "bgm": "builtin-cc0",
+    "video": "ffmpeg-capture",
+    "deploy": "gh-pages-public"
+  }
+}

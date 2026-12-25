@@ -1,0 +1,51 @@
+{
+  "name": "openfighter-ex",
+  "version": "0.1.0",
+  "description": "Open-source 2.5D pixel fighting game engine. Add fighters, stages and assists with JSON and images.",
+  "license": "MIT",
+  "private": true,
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:golden": "node scripts/forge/generate-golden.mjs",
+    "deploy": "npm run check:public && npm run build && wrangler deploy",
+    "check:public": "node scripts/forge/check-public.mjs",
+    "doctor": "node scripts/forge/doctor.mjs",
+    "setup": "node scripts/forge/setup.mjs",
+    "agent:sync": "node scripts/forge/agent-sync.mjs",
+    "validate:schema": "node scripts/forge/validate-schema.mjs",
+    "validate:assets": "node scripts/forge/validate-assets.mjs",
+    "validate:balance": "node scripts/forge/validate-balance.mjs",
+    "validate:combat": "node scripts/forge/validate-combat.mjs",
+    "validate:ip": "node scripts/forge/validate-ip.mjs",
+    "validate:privacy": "node scripts/forge/validate-privacy.mjs",
+    "validate:all": "node scripts/forge/validate-all.mjs",
+    "forge:pack-sheet": "python3 scripts/forge/pack-sheet.py",
+    "forge:import-art": "python3 scripts/forge/import-art.py",
+    "forge:scrub-exif": "python3 scripts/forge/scrub-exif.py",
+    "forge:voice": "node scripts/forge/master-audio.mjs",
+    "forge:snapshot": "node scripts/forge/undo.mjs --snapshot",
+    "forge:undo": "node scripts/forge/undo.mjs --restore",
+    "forge:upgrade-pack": "node scripts/forge/upgrade-pack.mjs",
+    "forge:new-fighter": "node scripts/forge/scaffold.mjs --fighter",
+    "forge:new-stage": "node scripts/forge/scaffold.mjs --stage",
+    "forge:new-assist": "node scripts/forge/scaffold.mjs --assist",
+    "forge:concept": "node scripts/forge/concept-and-marketing.mjs concept",
+    "forge:marketing": "node scripts/forge/concept-and-marketing.mjs marketing",
+    "report:fighter": "node scripts/forge/generate-reports.mjs --fighter",
+    "report:stage": "node scripts/forge/generate-reports.mjs --stage",
+    "report:roster": "node scripts/forge/generate-reports.mjs --all"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vite": "^6.0.5",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.0"
+  }
+}

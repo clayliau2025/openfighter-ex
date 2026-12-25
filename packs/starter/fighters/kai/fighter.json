@@ -1,0 +1,448 @@
+{
+  "packSchemaVersion": 1,
+  "id": "kai",
+  "packId": "starter",
+  "name": "Kai",
+  "enName": "KAI",
+  "archetype": "shoto",
+  "bio": {
+    "role": "平衡型",
+    "story": "四處旅行的年輕武者，把風當成師父。遠近都能打，最適合第一次玩的人。",
+    "vsTaunt": "「風向變了，來吧。」",
+    "winQuotes": {
+      "default": "「多謝指教，下次再比過。」"
+    },
+    "highlights": [
+      "遠近皆宜",
+      "對空可靠",
+      "摔技紮實"
+    ]
+  },
+  "stats": {
+    "hp": 1000,
+    "guardMax": 800,
+    "meterMult": 1.04,
+    "mobility": {
+      "walkFwd": 2.42,
+      "walkBack": 1.92,
+      "dashFwd": {
+        "ticks": 20,
+        "dist": 126
+      }
+    }
+  },
+  "scaling": {
+    "dmgMult": 1,
+    "guardMult": 1,
+    "reachMult": 1
+  },
+  "moves": {
+    "M5": {
+      "name": "過肩落",
+      "throwBoxExtension": 38,
+      "throwImpactTick": 24
+    },
+    "M6": {
+      "disabled": false,
+      "name": "迴風彈",
+      "kind": "P",
+      "level": "H",
+      "startup": 13,
+      "active": 3,
+      "recovery": 26,
+      "damage": 72,
+      "reach": 70,
+      "blockAdv": -5,
+      "projectileDsl": {
+        "spawnTick": 13,
+        "exSpawnTicks": [
+          13
+        ],
+        "kind": "kai_shot",
+        "tags": [
+          "pellet"
+        ],
+        "cap": 1,
+        "offsetX": 40,
+        "offsetY": 46,
+        "variants": {
+          "L": {
+            "vx": 5.1,
+            "width": 28,
+            "height": 28,
+            "durability": 1,
+            "lifeTicks": 100,
+            "damage": 62
+          },
+          "M": {
+            "vx": 6.4,
+            "width": 28,
+            "height": 28,
+            "durability": 1,
+            "lifeTicks": 100,
+            "damage": 72
+          },
+          "H": {
+            "vx": 8,
+            "width": 28,
+            "height": 28,
+            "durability": 1,
+            "lifeTicks": 100,
+            "damage": 78
+          },
+          "EX": {
+            "vx": 9,
+            "width": 38,
+            "height": 38,
+            "durability": 2,
+            "lifeTicks": 100,
+            "damage": 96,
+            "onHit": "knockdown",
+            "launch": {
+              "vx": 4,
+              "vy": 4.5
+            }
+          }
+        }
+      }
+    },
+    "M7": {
+      "disabled": false,
+      "name": "升嵐拳",
+      "kind": "DP",
+      "level": "H",
+      "startup": 7,
+      "active": 7,
+      "recovery": 30,
+      "damage": 84,
+      "maxDamage": 84,
+      "hits": [
+        84
+      ],
+      "hitTicks": [
+        7
+      ],
+      "nonFinalHitstun": [],
+      "chip": 12,
+      "guardDamage": 80,
+      "reach": 66,
+      "blockAdv": -22,
+      "blockstun": 13,
+      "onHit": "launch",
+      "cancelWindow": [
+        7,
+        14
+      ],
+      "invuln": {
+        "flags": [
+          "strike"
+        ],
+        "ticks": [
+          1,
+          6
+        ],
+        "exTicks": [
+          1,
+          9
+        ],
+        "throwInvuln": true
+      },
+      "onTickFx": [
+        {
+          "tick": 7,
+          "sfx": "spin_whoosh"
+        }
+      ]
+    },
+    "M8": {
+      "disabled": false,
+      "name": "破風肩",
+      "kind": "R",
+      "level": "H",
+      "startup": 12,
+      "active": 14,
+      "recovery": 18,
+      "damage": 88,
+      "maxDamage": 88,
+      "hits": [
+        44,
+        44
+      ],
+      "hitTicks": [
+        12,
+        19
+      ],
+      "nonFinalHitstun": [
+        18
+      ],
+      "chip": 12,
+      "guardDamage": 84,
+      "reach": 96,
+      "blockAdv": -8,
+      "blockstun": 13,
+      "onHit": "knockdown",
+      "cancelWindow": [
+        12,
+        26
+      ],
+      "launch": {
+        "vx": 4.5,
+        "vy": 4
+      },
+      "onTickFx": [
+        {
+          "tick": 3,
+          "sfx": "dash"
+        }
+      ]
+    },
+    "M9": {
+      "disabled": false,
+      "name": "旋嵐腿",
+      "kind": "R",
+      "level": "H",
+      "startup": 14,
+      "active": 8,
+      "recovery": 18,
+      "damage": 70,
+      "maxDamage": 70,
+      "hits": [
+        70
+      ],
+      "hitTicks": [
+        14
+      ],
+      "nonFinalHitstun": [],
+      "chip": 10,
+      "guardDamage": 67,
+      "reach": 88,
+      "blockAdv": -6,
+      "blockstun": 13,
+      "onHit": "launch",
+      "cancelWindow": [
+        14,
+        22
+      ],
+      "onTickFx": [
+        {
+          "tick": 5,
+          "vxSet": 3
+        },
+        {
+          "tick": 14,
+          "vxSet": 0,
+          "sfx": "spin_whoosh"
+        }
+      ]
+    },
+    "M10": {
+      "disabled": false,
+      "name": "蒼嵐終擊",
+      "kind": "S",
+      "level": "H",
+      "startup": 8,
+      "active": 34,
+      "recovery": 34,
+      "damage": 300,
+      "maxDamage": 300,
+      "hits": [
+        38,
+        38,
+        42,
+        46,
+        54,
+        82
+      ],
+      "hitTicks": [
+        8,
+        14,
+        20,
+        26,
+        32,
+        38
+      ],
+      "nonFinalHitstun": [
+        18,
+        18,
+        18,
+        18,
+        18
+      ],
+      "chip": 42,
+      "guardDamage": 285,
+      "reach": 112,
+      "blockAdv": -18,
+      "blockstun": 13,
+      "onHit": "hardKnockdown",
+      "cancelWindow": [
+        8,
+        42
+      ],
+      "launch": {
+        "vx": 5,
+        "vy": 6
+      },
+      "onTickFx": [
+        {
+          "tick": 2,
+          "vxSet": 5
+        },
+        {
+          "tick": 12,
+          "vxSet": 1.2
+        },
+        {
+          "tick": 36,
+          "vxSet": 0
+        },
+        {
+          "tick": 8,
+          "vfxClipId": "kai_impact",
+          "offsetX": 56,
+          "scale": 1
+        },
+        {
+          "tick": 20,
+          "vfxClipId": "kai_impact",
+          "offsetX": 70,
+          "scale": 1.1,
+          "shake": 4
+        },
+        {
+          "tick": 38,
+          "vfxClipId": "kai_impact",
+          "offsetX": 72,
+          "scale": 1.7,
+          "shake": 9
+        }
+      ]
+    },
+    "M11": {
+      "name": "倒懸墜",
+      "damage": 98,
+      "maxDamage": 98,
+      "hits": [
+        98
+      ],
+      "throwBoxExtension": 40,
+      "throwImpactTick": 28
+    },
+    "M12": {
+      "name": "見切反擊"
+    },
+    "M13": {
+      "disabled": false,
+      "name": "追風踢",
+      "kind": "R",
+      "level": "H",
+      "startup": 12,
+      "active": 8,
+      "recovery": 20,
+      "damage": 74,
+      "maxDamage": 74,
+      "hits": [
+        74
+      ],
+      "hitTicks": [
+        12
+      ],
+      "nonFinalHitstun": [],
+      "chip": 10,
+      "guardDamage": 70,
+      "reach": 98,
+      "blockAdv": -7,
+      "blockstun": 13,
+      "onHit": "wallBounce",
+      "cancelWindow": [
+        12,
+        20
+      ],
+      "onTickFx": [
+        {
+          "tick": 4,
+          "vxSet": 3.4
+        },
+        {
+          "tick": 14,
+          "vxSet": 0
+        }
+      ]
+    },
+    "M14P": {
+      "disabled": false,
+      "name": "蓄勁掌",
+      "kind": "R",
+      "level": "H",
+      "startup": 11,
+      "active": 8,
+      "recovery": 20,
+      "damage": 78,
+      "maxDamage": 78,
+      "hits": [
+        78
+      ],
+      "hitTicks": [
+        11
+      ],
+      "nonFinalHitstun": [],
+      "chip": 11,
+      "guardDamage": 74,
+      "reach": 102,
+      "blockAdv": -7,
+      "blockstun": 13,
+      "onHit": "knockdown",
+      "cancelWindow": [
+        11,
+        19
+      ],
+      "launch": {
+        "vx": 5,
+        "vy": 3.5
+      },
+      "motionDisplacement": {
+        "startTick": 4,
+        "endTick": 16,
+        "dxPerTick": 4
+      }
+    },
+    "M14K": {
+      "disabled": false,
+      "name": "蓄勁飛踢",
+      "kind": "R",
+      "level": "H",
+      "startup": 13,
+      "active": 9,
+      "recovery": 20,
+      "damage": 80,
+      "maxDamage": 80,
+      "hits": [
+        80
+      ],
+      "hitTicks": [
+        13
+      ],
+      "nonFinalHitstun": [],
+      "chip": 11,
+      "guardDamage": 76,
+      "reach": 104,
+      "blockAdv": -8,
+      "blockstun": 13,
+      "onHit": "launch",
+      "cancelWindow": [
+        13,
+        22
+      ],
+      "motionDisplacement": {
+        "startTick": 4,
+        "endTick": 18,
+        "dxPerTick": 4
+      }
+    }
+  },
+  "superSpec": {
+    "mode": "action"
+  },
+  "audio": {
+    "stingerSfx": "ui_confirm"
+  }
+}

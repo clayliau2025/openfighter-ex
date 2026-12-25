@@ -1,0 +1,10 @@
+{
+  "name": "OpenFighter EX",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:22",
+  "onCreateCommand": "sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-pil ffmpeg chromium fonts-noto-cjk",
+  "postCreateCommand": "npm ci",
+  "forwardPorts": [5173],
+  "portsAttributes": {
+    "5173": { "label": "Game", "onAutoForward": "openPreview" }
+  }
+}
