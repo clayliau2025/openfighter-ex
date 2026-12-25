@@ -69,6 +69,8 @@ npm run dev
 
 You now have a playable fighter with temporary art. `--archetype` can be `shoto` (balanced), `rushdown` (close pressure), `zoner` (long range), `grappler` (throws) or `trickster` (unusual moves).
 
+To change a throw, write one name in `fighter.json`: 24 styles such as a judo overhead kick, a leg reap or a rolling human wheel. See [docs/THROWS.md](docs/THROWS.md).
+
 Next:
 
 - **Change moves:** edit `packs/my-pack/fighters/mina/fighter.json`.

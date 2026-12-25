@@ -142,6 +142,15 @@ export interface HoldTicksSpec {
   totalTicks: number;
 }
 
+export interface ThrowCarry {
+  px: number;
+  /** Part of the time before the slam (0..1) in which they travel. */
+  from: number;
+  to: number;
+  /** Also on a back throw; otherwise only when the opponent was grabbed in front. */
+  always?: boolean;
+}
+
 export interface MoveSpec {
   id: MoveId;
   name: string;
@@ -177,6 +186,10 @@ export interface MoveSpec {
   throwBoxExtension: number | null;
   /** Throws only: ticks from the grab to the slam. Recovery after the slam stays the same. */
   throwImpactTick?: number;
+  /** Throws only: choreography from src/render/throwStyles.ts, which also sets the two timings around it. */
+  throwStyle?: string;
+  /** Throws only: both fighters travel this far towards the landing side while the throw plays. */
+  throwCarry?: ThrowCarry;
   techWindow: number | null;
   reach: number;
   /** Optional explicit hitbox override (e.g., 2HP anti-air, jMK cross-up) */
@@ -457,6 +470,7 @@ export interface FighterRuntime {
   throwTechTimer: number;
   throwSequenceTotalTicks: number;
   throwImpactTick?: number;
+  throwCarryFx?: number;
   throwImpactApplied?: boolean;
   postStunThrowProtectTicks: number;
   postWakeupThrowProtectTicks: number;

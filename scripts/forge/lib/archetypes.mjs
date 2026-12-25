@@ -9,31 +9,37 @@ const ARCH = {
     label: '平衡型', color: ['#38bdf8', '#0b395c', '#06162b'],
     stats: { hp: 1000, guardMax: 800, meterMult: 1.04 },
     walk: [2.42, 1.92], dash: [20, 126], dmg: 1, shot: { vx: 6.4, dmg: 72, startup: 13 }, rush: 88, reach: 74,
+    throws: ['seoi', '過肩摔', 'power', '跳躍重摔'],
   },
   rushdown: {
     label: '速攻型', color: ['#f472b6', '#4c133e', '#170826'],
     stats: { hp: 940, guardMax: 730, meterMult: 1.08 },
     walk: [2.7, 2.15], dash: [18, 133], dmg: 0.92, shot: { vx: 7.6, dmg: 58, startup: 13 }, rush: 82, reach: 70,
+    throws: ['tomoe', '巴投', 'headspin', '頭轉直升機'],
   },
   zoner: {
     label: '牽制型', color: ['#22d3ee', '#0b4147', '#06181f'],
     stats: { hp: 1010, guardMax: 810, meterMult: 1.02 },
     walk: [2.2, 1.8], dash: [21, 118], dmg: 1, shot: { vx: 8.2, dmg: 78, startup: 14 }, rush: 80, reach: 80,
+    throws: ['reap', '大外割', 'bubble', '魔法泡泡'],
   },
   grappler: {
     label: '投技型', color: ['#eab308', '#4a2c0a', '#1c1004'],
     stats: { hp: 1110, guardMax: 890, meterMult: 0.98 },
     walk: [1.95, 1.55], dash: [23, 116], dmg: 1.1, shot: { vx: 4.6, dmg: 70, startup: 16 }, rush: 96, reach: 76,
+    throws: ['suplex', '後仰摔', 'airplane', '飛機旋轉摔'],
   },
   trickster: {
     label: '惡搞型', color: ['#e879f9', '#3b1354', '#140826'],
     stats: { hp: 980, guardMax: 760, meterMult: 1.06 },
     walk: [2.18, 1.8], dash: [20, 118], dmg: 0.96, shot: { vx: 5.2, dmg: 66, startup: 14 }, rush: 82, reach: 74,
+    throws: ['hug', '熊抱摔', 'humanWheel', '人體風火輪'],
   },
   boss: {
     label: '頭目型', color: ['#facc15', '#5c1916', '#1c1012'],
     stats: { hp: 1280, guardMax: 1000, meterMult: 0.95 },
     walk: [2.1, 1.7], dash: [22, 120], dmg: 1.08, shot: { vx: 6.8, dmg: 80, startup: 15 }, rush: 98, reach: 82,
+    throws: ['highHold', '單手高舉摔', 'dunk', '灌籃摔'],
   },
 };
 
@@ -62,6 +68,7 @@ export function buildArchetypeManifest(archetype, id) {
     vx: +(shot.vx * speed).toFixed(1), width: 28, height: 28, durability: 1, lifeTicks: 100, damage: dmg, ...extra,
   });
   const isGrappler = archetype === 'grappler';
+  const [throwStyle, throwName, cmdStyle, cmdName] = a.throws;
 
   return {
     stats: {
@@ -70,7 +77,7 @@ export function buildArchetypeManifest(archetype, id) {
     },
     scaling: { dmgMult: 1, guardMult: 1, reachMult: 1 },
     moves: {
-      M5: { name: '近身摔', throwBoxExtension: 38, throwImpactTick: 24 },
+      M5: { name: throwName, throwBoxExtension: 38, throwStyle },
       M6: {
         disabled: false, name: '能量彈', kind: 'P', level: 'H', startup: shot.startup, active: 3, recovery: 26, damage: shot.dmg, reach: 70, blockAdv: -5,
         projectileDsl: {
@@ -108,8 +115,8 @@ export function buildArchetypeManifest(archetype, id) {
         ],
       }),
       M11: isGrappler
-        ? { name: '大地重摔', damage: 112, maxDamage: 112, hits: [112], recovery: 30, throwBoxExtension: 42, throwImpactTick: 30 }
-        : { name: '擒拿投', damage: 98, maxDamage: 98, hits: [98], throwBoxExtension: 40, throwImpactTick: 28 },
+        ? { name: cmdName, damage: 112, maxDamage: 112, hits: [112], recovery: 30, throwBoxExtension: 42, throwStyle: cmdStyle }
+        : { name: cmdName, damage: 98, maxDamage: 98, hits: [98], throwBoxExtension: 40, throwStyle: cmdStyle },
       M12: { name: '見切反擊' },
       M13: strike({
         name: '追擊踢', startup: 12, active: 8, recovery: 20, hits: [d(74)], reach: 98, blockAdv: -7, onHit: 'wallBounce',

@@ -69,6 +69,8 @@ npm run dev
 
 這樣就有一位能打的角色，先用暫時的圖。`--archetype` 可以選 `shoto`（平衡）、`rushdown`（近戰壓制）、`zoner`（遠程）、`grappler`（摔技）、`trickster`（變化）。
 
+想換摔技，在 `fighter.json` 寫一個名字就好：巴投、大外割、人體風火輪等 24 種，見 [docs/THROWS.md](docs/THROWS.md)。
+
 接著：
 
 - **改招式**：編輯 `packs/my-pack/fighters/mina/fighter.json`。

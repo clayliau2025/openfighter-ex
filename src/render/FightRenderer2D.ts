@@ -27,6 +27,7 @@ import { getMoveSpec } from '../fight/frameData';
 import type { StageManifest } from '../packs/manifestTypes';
 import { packRegistry } from '../packs/registry';
 import { assistSpriteAtlas, type AssistSpriteAtlasLike } from './AssistSpriteAtlas';
+import { getThrowStyle, type AttackerCell, type FlowPose, type ThrowFx, type ThrowPose } from './throwStyles';
 import { vfxAtlas, type VfxClipId } from './VfxAtlas';
 
 export const LOGICAL_WIDTH = 640;
@@ -134,7 +135,10 @@ export interface FighterRenderView {
   isThrowExec?: boolean;
   throwTargetId?: 0 | 1 | null;
   throwMoveId?: 'M5' | 'M11' | null;
+  throwStyle?: string;
   throwImpactTick?: number;
+  /** Progress from the previous to the current tick, 0..1. */
+  throwAlpha?: number;
   throwImpactApplied?: boolean;
   throwTotalTicks?: number;
   debugBoxes?: {
@@ -146,9 +150,9 @@ export interface FighterRenderView {
 }
 
 /**
- * 4-phase throw choreography keyframe: [t, attX, attY, attAngle, attSqX, attSqY, vicRelX, vicY, vicAngle, vicSqX, vicSqY, vicBehind(0|1), ballScale]
+ * 4-phase throw choreography keyframe: [t, attX, attY, attAngle, attSqX, attSqY, vicRelX, vicY, vicAngle, vicSqX, vicSqY, vicBehind(0|1)]
  */
-type ThrowKf = readonly [number, number, number, number, number, number, number, number, number, number, number, 0 | 1, number];
+type ThrowKf = readonly [number, number, number, number, number, number, number, number, number, number, number, 0 | 1];
 
 interface ThrowChoreoSample {
   active: boolean;
@@ -165,71 +169,85 @@ interface ThrowChoreoSample {
   vicSqX: number;
   vicSqY: number;
   vicBehind: boolean;
-  ballScale: number;
   progress: number;
-  /** Cell of the attacker's THROW frames, or -1 when that fighter has no throw art. */
-  attPose: number;
+  /** Picture of the attacker, or null when that fighter has no throw art. */
+  attCell: AttackerCell | null;
+  attFacing: 1 | -1;
   /** Cell of the victim's THROWN frames, or -1. */
   vicPose: number;
   vicFacing: 1 | -1;
   /** Victim without throw art: already flat for the landing. */
   vicFlat: boolean;
+  /** Point the picture turns around, in its own direction, from the feet. */
+  attPivotX: number;
+  attPivotY: number;
+  vicPivotX: number;
+  vicPivotY: number;
+  /** Flow throws: middle of both bodies, height above the floor. */
+  attMidX: number;
+  attMidY: number;
+  vicMidX: number;
+  vicMidY: number;
+  fx: ThrowFx | null;
+  /** Size of the magic bubble around the victim, 0 = none. */
+  bubble: number;
 }
 
 const THROWN_STATES = new Set(['LAUNCHED', 'KO_FALL', 'KNOCKDOWN_FALL']);
+/** Direction from the feet to the head in each THROWN cell, degrees clockwise from upright. */
+const VICTIM_AXIS = [0, 68, 180, 90] as const;
+/** Direction of the attacker's body in a cell as it is drawn, degrees. */
+const cellTurn = (cell: AttackerCell, face: 1 | -1): number => (cell === 'lie' ? 90 * face : cell === 'flip' ? 180 : 0);
+const DEFAULT_MIDDLE: readonly [number, number] = [0, 40];
 
-/** One key pose of a throw drawn with real art. Distances are pixels from the attacker's feet. */
-interface ThrowPose {
-  t: number;
-  att: number;
-  attX: number;
-  attY: number;
-  vic: number;
-  /** 'start' and 'land' use the real distance, so the victim never jumps when the throw begins or ends. */
-  vicX: number | 'start' | 'land';
-  vicY: number;
-  /** Turn for a victim without THROWN frames. */
-  vicTurn: number;
-  behind: 0 | 1;
-  /** Motion into this pose: 'out' slows down at the end, 'in' speeds up (a slam). */
-  ease: 'out' | 'in';
+/** -180..180 */
+const halfTurn = (deg: number): number => ((((deg + 180) % 360) + 360) % 360) - 180;
+const victimCell = (rot: number): 0 | 1 | 2 => {
+  const lean = Math.abs(halfTurn(rot));
+  return lean < 36 ? 0 : lean < 126 ? 1 : 2;
+};
+
+/** Smooth curve through key poses: no stop between them, no overshoot, and a hard hit on 'in' poses. */
+function flowValue(flow: readonly FlowPose[], i: number, u: number, get: (p: FlowPose) => number): number {
+  const a = flow[i];
+  const b = flow[i + 1];
+  const dt = b.t - a.t;
+  const v0 = get(a);
+  const v1 = get(b);
+  const d = (v1 - v0) / dt;
+  let m0 = i === 0 || a.ease === 'in' ? 0 : d;
+  if (i > 0 && a.ease !== 'in') {
+    const before = (v0 - get(flow[i - 1])) / (a.t - flow[i - 1].t);
+    m0 = before * d > 0 ? (2 * before * d) / (before + d) : 0;
+  }
+  let m1 = b.ease === 'in' ? d * 2 : 0;
+  if (b.ease !== 'in' && i + 2 < flow.length) {
+    const after = (get(flow[i + 2]) - v1) / (flow[i + 2].t - b.t);
+    m1 = after * d > 0 ? (2 * after * d) / (after + d) : 0;
+  }
+  const u2 = u * u;
+  const u3 = u2 * u;
+  return v0 * (2 * u3 - 3 * u2 + 1) + v1 * (3 * u2 - 2 * u3) + dt * (m0 * (u3 - 2 * u2 + u) + m1 * (u3 - u2));
 }
 
-/** THROW = clamp, lift, overhead, slam. THROWN = held, flat, upside down, landing. */
-const THROW_POSES: Record<'M5' | 'M11', readonly ThrowPose[]> = {
-  M5: [
-    { t: 0, att: 0, attX: 0, attY: 0, vic: 0, vicX: 'start', vicY: 0, vicTurn: 0, behind: 0, ease: 'out' },
-    { t: 0.2, att: 0, attX: 2, attY: 0, vic: 0, vicX: 25, vicY: 2, vicTurn: 0.1, behind: 0, ease: 'out' },
-    { t: 0.42, att: 1, attX: 4, attY: 0, vic: 1, vicX: 12, vicY: 10, vicTurn: 1.2, behind: 0, ease: 'out' },
-    { t: 0.62, att: 2, attX: 4, attY: 0, vic: 1, vicX: 0, vicY: 64, vicTurn: 1.57, behind: 0, ease: 'out' },
-    { t: 0.78, att: 2, attX: 4, attY: 0, vic: 1, vicX: -2, vicY: 67, vicTurn: 1.57, behind: 0, ease: 'out' },
-    { t: 1, att: 3, attX: 8, attY: 0, vic: 3, vicX: 'land', vicY: 0, vicTurn: 2.4, behind: 0, ease: 'in' },
-  ],
-  M11: [
-    { t: 0, att: 0, attX: 0, attY: 0, vic: 0, vicX: 'start', vicY: 0, vicTurn: 0, behind: 0, ease: 'out' },
-    { t: 0.16, att: 0, attX: 2, attY: 0, vic: 0, vicX: 24, vicY: 2, vicTurn: 0.1, behind: 0, ease: 'out' },
-    { t: 0.36, att: 1, attX: 4, attY: 0, vic: 1, vicX: 14, vicY: 10, vicTurn: 1.2, behind: 0, ease: 'out' },
-    { t: 0.6, att: 2, attX: 6, attY: 26, vic: 2, vicX: 8, vicY: 86, vicTurn: 3.1, behind: 0, ease: 'out' },
-    { t: 0.8, att: 2, attX: 8, attY: 34, vic: 2, vicX: 9, vicY: 88, vicTurn: 3.1, behind: 0, ease: 'out' },
-    { t: 1, att: 3, attX: 10, attY: 0, vic: 3, vicX: 'land', vicY: 0, vicTurn: 3.1, behind: 0, ease: 'in' },
-  ],
-};
+/** Turn of a victim without THROWN frames, per cell. */
+const VICTIM_TURN = [0.1, 1.57, 3.1, 2.4] as const;
 
 /** Fallback motion for fighters without THROW frames: turns their ordinary poses. */
 const THROW_CHOREOGRAPHY: Record<'M5' | 'M11', readonly [ThrowKf, ThrowKf, ThrowKf, ThrowKf]> = {
   // Shoulder throw: pull in, lift, slam
   M5: [
-    [0.0, 6, 0, 0.08, 1.05, 0.96, 36, 0, -0.08, 1.0, 1.0, 0, 0],
-    [0.35, 10, 4, -0.22, 0.94, 1.08, 12, 46, -1.55, 1.02, 0.96, 0, 0],
-    [0.72, 16, 12, 0.25, 1.08, 0.94, 24, 58, -2.95, 0.98, 1.02, 1, 0],
-    [1.0, 22, 0, 0.36, 1.14, 0.88, 56, 8, -4.4, 1.12, 0.88, 0, 0],
+    [0.0, 6, 0, 0.08, 1.05, 0.96, 36, 0, -0.08, 1.0, 1.0, 0],
+    [0.35, 10, 4, -0.22, 0.94, 1.08, 12, 46, -1.55, 1.02, 0.96, 0],
+    [0.72, 16, 12, 0.25, 1.08, 0.94, 24, 58, -2.95, 0.98, 1.02, 1],
+    [1.0, 22, 0, 0.36, 1.14, 0.88, 56, 8, -4.4, 1.12, 0.88, 0],
   ],
   // Overhead lift and inverted drop
   M11: [
-    [0.0, 8, 0, -0.1, 1.06, 0.95, 34, 6, -0.2, 1.0, 1.0, 0, 0],
-    [0.36, 4, 16, -0.26, 0.92, 1.12, 6, 72, -3.14, 0.96, 1.04, 1, 0],
-    [0.72, 12, 24, 0.14, 1.04, 0.96, 22, 86, -3.14, 1.0, 1.0, 0, 0],
-    [1.0, 20, 0, 0.42, 1.18, 0.84, 52, 4, -4.71, 1.18, 0.82, 0, 0],
+    [0.0, 8, 0, -0.1, 1.06, 0.95, 34, 6, -0.2, 1.0, 1.0, 0],
+    [0.36, 4, 16, -0.26, 0.92, 1.12, 6, 72, -3.14, 0.96, 1.04, 1],
+    [0.72, 12, 24, 0.14, 1.04, 0.96, 22, 86, -3.14, 1.0, 1.0, 0],
+    [1.0, 20, 0, 0.42, 1.18, 0.84, 52, 4, -4.71, 1.18, 0.82, 0],
   ],
 };
 
@@ -474,6 +492,10 @@ export class FightRenderer2D {
 
   /** Set at the slam and kept until the thrown fighter lies on the ground. */
   private readonly thrown: [boolean, boolean] = [false, false];
+  /** Side (towards the landing) where the opponent was grabbed: -1 for a back throw. */
+  private grabSide: 1 | -1 = 1;
+  /** The last throw dropped the opponent on their back, head away from the thrower. */
+  private fallsAway = false;
 
   private readonly throwChoreoScratch: ThrowChoreoSample = {
     active: false,
@@ -490,12 +512,22 @@ export class FightRenderer2D {
     vicSqX: 1,
     vicSqY: 1,
     vicBehind: false,
-    ballScale: 0,
     progress: 0,
-    attPose: -1,
+    attCell: null,
+    attFacing: 1,
     vicPose: -1,
     vicFacing: 1,
     vicFlat: false,
+    attPivotX: 0,
+    attPivotY: 42,
+    vicPivotX: 0,
+    vicPivotY: 42,
+    attMidX: 0,
+    attMidY: 0,
+    vicMidX: 0,
+    vicMidY: 0,
+    fx: null,
+    bubble: 0,
   };
 
   // Zero-Allocation Scratch Buffers
@@ -849,14 +881,22 @@ export class FightRenderer2D {
     const moveId: 'M5' | 'M11' = attacker.throwMoveId === 'M11' ? 'M11' : 'M5';
     const track = THROW_CHOREOGRAPHY[moveId];
     const total = Math.max(1, attacker.throwImpactTick ?? 16);
-    const t = Math.max(0, Math.min(1, (attacker.stateTick ?? 1) / total));
+    // Between two ticks the throw moves on as well, so it stays smooth on 60 and 120 Hz screens
+    const t = Math.max(0, Math.min(1, ((attacker.stateTick ?? 1) - 1 + (attacker.throwAlpha ?? 1)) / Math.max(1, total - 1)));
     out.vicFacing = attacker.facing === 1 ? -1 : 1;
     out.vicFlat = false;
-    out.attPose = -1;
+    out.attCell = null;
+    out.attFacing = attacker.facing;
     out.vicPose = -1;
+    out.fx = null;
+    out.bubble = 0;
+    out.attPivotX = out.vicPivotX = 0;
+    out.attPivotY = out.vicPivotY = 42;
     const victimHasArt = Boolean(this.spriteAtlas?.hasFrames?.(victim.id, 'THROWN'));
     if (this.spriteAtlas?.hasFrames?.(attacker.id, 'THROW')) {
-      this.sampleThrowPoses(THROW_POSES[moveId], t, attacker, victim, victimHasArt, out);
+      const style = getThrowStyle(attacker.throwStyle, moveId);
+      if (style.flow) this.sampleThrowFlow(style.flow, style.under === true, t, attacker, victim, victimHasArt, out);
+      else if (style.poses) this.sampleThrowPoses(style.poses, t, attacker, victim, victimHasArt, out);
       return;
     }
 
@@ -896,7 +936,6 @@ export class FightRenderer2D {
     out.vicSqX = lerp(k0[9], k1[9]);
     out.vicSqY = lerp(k0[10], k1[10]);
     out.vicBehind = (u < 0.5 ? k0[11] : k1[11]) === 1;
-    out.ballScale = lerp(k0[12], k1[12]);
     if (victimHasArt) {
       const turn = Math.abs(out.vicAngle);
       out.vicPose = t >= 0.88 ? 3 : turn < 0.7 ? 0 : turn < 2.2 ? 1 : 2;
@@ -906,6 +945,156 @@ export class FightRenderer2D {
       out.vicAngle = 0;
     }
     out.vicY *= 1 - arrive;
+  }
+
+  /** Screen direction of the attacker. */
+  private throwFacing(facing: 1 | -1, face: 1 | -1, toGrab: boolean): 1 | -1 {
+    const side = toGrab ? face * this.grabSide : face;
+    return facing * side === 1 ? 1 : -1;
+  }
+
+  private readonly bodyMiddles = new WeakMap<HTMLCanvasElement, readonly [number, number]>();
+
+  /** Centre of the drawn body, logical pixels from the feet: [forward, up]. Measured once per picture. */
+  private bodyMiddle(frame: HTMLCanvasElement | null | undefined): readonly [number, number] {
+    if (!frame) return DEFAULT_MIDDLE;
+    const known = this.bodyMiddles.get(frame);
+    if (known) return known;
+    let middle = DEFAULT_MIDDLE;
+    const { width, height } = frame;
+    const data = width > 0 ? frame.getContext('2d')?.getImageData?.(0, 0, width, height)?.data : undefined;
+    if (data) {
+      let n = 0;
+      let sx = 0;
+      let sy = 0;
+      for (let y = 0; y < height; y += 2) {
+        for (let x = 0; x < width; x += 2) {
+          if (data[(y * width + x) * 4 + 3] < 128) continue;
+          n++;
+          sx += x;
+          sy += y;
+        }
+      }
+      if (n > 0) middle = [((sx / n) * 120) / width - 60, 109 - ((sy / n) * 120) / height];
+    }
+    this.bodyMiddles.set(frame, middle);
+    return middle;
+  }
+
+  private attackerMiddle(f: FighterRenderView, cell: AttackerCell): readonly [number, number] {
+    const atlas = this.spriteAtlas;
+    if (!atlas) return DEFAULT_MIDDLE;
+    if (cell === 'lie' || cell === 'flip') return this.bodyMiddle(atlas.getFrameCanvas(f.id, 'THROWN', cell === 'lie' ? 3 : 2, 4, f.useAltColor));
+    if (typeof cell === 'number') return this.bodyMiddle(atlas.getFrameCanvas(f.id, 'THROW', cell, 4, f.useAltColor));
+    return this.bodyMiddle(atlas.getFrameCanvas(f.id, cell[0], cell[1], cell[2], f.useAltColor));
+  }
+
+  private victimMiddle(f: FighterRenderView, cell: number): readonly [number, number] {
+    return this.spriteAtlas?.hasFrames?.(f.id, 'THROWN')
+      ? this.bodyMiddle(this.spriteAtlas.getFrameCanvas(f.id, 'THROWN', cell, 4, f.useAltColor))
+      : DEFAULT_MIDDLE;
+  }
+
+  private flowAtt!: FighterRenderView;
+  private flowVic!: FighterRenderView;
+  private flowReal = 0;
+  private readonly flowTracks = {
+    attX: (p: FlowPose) => p.x ?? 0,
+    attY: (p: FlowPose) => p.y ?? 0,
+    attMidX: (p: FlowPose) =>
+      p.amid !== undefined ? p.x ?? 0 : (p.x ?? 0) + this.attackerMiddle(this.flowAtt, p.att)[0] * (p.face ?? 1),
+    attMidY: (p: FlowPose) => p.amid ?? (p.y ?? 0) + this.attackerMiddle(this.flowAtt, p.att)[1],
+    turn: (p: FlowPose) => p.turn ?? cellTurn(p.att, p.face ?? 1),
+    vicX: (p: FlowPose) => {
+      if (typeof p.vx === 'number') return p.vx;
+      const cell = p.vic ?? victimCell(p.rot);
+      const forward = this.victimMiddle(this.flowVic, cell)[0];
+      return p.vx === 'start'
+        ? this.flowReal - Math.sign(this.flowReal) * forward
+        : Math.abs(this.flowReal) + Math.sign(halfTurn(p.rot)) * forward;
+    },
+    vicY: (p: FlowPose) => p.vy ?? this.victimMiddle(this.flowVic, p.vic ?? victimCell(p.rot))[1],
+    rot: (p: FlowPose) => p.rot,
+    yaw: (p: FlowPose) => p.yaw ?? 0,
+  };
+
+  /** One curve through all key poses: both bodies turn around their own middle and never stop between poses. */
+  private sampleThrowFlow(
+    flow: readonly FlowPose[],
+    under: boolean,
+    t: number,
+    attacker: FighterRenderView,
+    victim: FighterRenderView,
+    victimHasArt: boolean,
+    out: ThrowChoreoSample,
+  ): void {
+    const real = (victim.x - attacker.x) * attacker.facing;
+    this.grabSide = real < 0 ? -1 : 1;
+    // Back throw: the opponent is swung around to the landing side while the throw begins
+    const swing = real < 0 && !under ? Math.max(0, 1 - t / 0.36) : 0;
+    const swingX = 2 * real * swing * swing * (3 - 2 * swing);
+    this.flowReal = real < 0 && !under ? -real : real;
+    this.flowAtt = attacker;
+    this.flowVic = victim;
+    let i = 0;
+    while (i < flow.length - 2 && t >= flow[i + 1].t) i++;
+    const a = flow[i];
+    const b = flow[i + 1];
+    const u = Math.max(0, Math.min(1, (t - a.t) / (b.t - a.t)));
+    const shown = u < 0.5 ? a : b;
+    const tracks = this.flowTracks;
+    const facing = attacker.facing;
+    const { cos, PI } = Math;
+
+    out.active = true;
+    out.attackerSlot = attacker.slot;
+    out.victimSlot = victim.slot;
+    out.progress = t;
+
+    const face = shown.face ?? 1;
+    const attMiddle = this.attackerMiddle(attacker, shown.att);
+    const attMidX = flowValue(flow, i, u, tracks.attMidX);
+    const attMidY = flowValue(flow, i, u, tracks.attMidY);
+    out.attCell = shown.att;
+    out.attFacing = facing * face === 1 ? 1 : -1;
+    out.attX = shown.amid !== undefined ? attMidX - attMiddle[0] * face : flowValue(flow, i, u, tracks.attX);
+    out.attY = shown.amid !== undefined ? attMidY - attMiddle[1] : flowValue(flow, i, u, tracks.attY);
+    out.attAngle = ((flowValue(flow, i, u, tracks.turn) - cellTurn(shown.att, face)) * face * PI) / 180;
+    out.attPivotX = attMiddle[0];
+    out.attPivotY = attMiddle[1];
+    out.attSqX = out.attSqY = 1;
+    out.attMidX = attacker.x + facing * attMidX;
+    out.attMidY = attMidY;
+
+    const rot = flowValue(flow, i, u, tracks.rot);
+    const lying = halfTurn(rot);
+    const vicMidX = flowValue(flow, i, u, tracks.vicX) + swingX;
+    const vicMidY = flowValue(flow, i, u, tracks.vicY);
+    const yaw = cos((flowValue(flow, i, u, tracks.yaw) * PI) / 180);
+    const cell = shown.vic ?? victimCell(rot);
+    let dir: number = victimHasArt && (cell === 1 || cell === 3) ? (lying < 0 ? -1 : 1) : vicMidX < attMidX ? 1 : -1;
+    dir = shown.vdir ?? dir;
+    const base = victimHasArt ? VICTIM_AXIS[cell] * (cell === 2 ? 1 : dir) : 0;
+    out.vicAngle = ((rot - base) * dir * PI) / 180;
+    // Turning around the upright axis: the picture narrows, flips and widens again
+    if (yaw < 0) dir = -dir;
+    const middle = this.victimMiddle(victim, cell);
+    out.vicPose = victimHasArt ? cell : -1;
+    out.vicFlat = !victimHasArt && t >= 0.95;
+    if (out.vicFlat) out.vicAngle = 0;
+    out.vicFacing = facing * dir === 1 ? 1 : -1;
+    out.vicPivotX = middle[0];
+    out.vicPivotY = middle[1];
+    out.vicWorldX = attacker.x + facing * (vicMidX - middle[0] * dir);
+    out.vicY = vicMidY - middle[1];
+    out.vicSqX = Math.max(0.22, Math.abs(yaw));
+    out.vicSqY = 1;
+    out.vicMidX = attacker.x + facing * vicMidX;
+    out.vicMidY = vicMidY;
+    // On the far side of a spin the opponent passes behind the thrower
+    out.vicBehind = swing > 0 || shown.behind === true;
+    out.fx = shown.fx ?? null;
+    out.bubble = 0;
   }
 
   private sampleThrowPoses(
@@ -921,35 +1110,97 @@ export class FightRenderer2D {
     const a = poses[i];
     const b = poses[i + 1];
     const raw = Math.max(0, Math.min(1, (t - a.t) / (b.t - a.t)));
-    const u = b.ease === 'in' ? raw * raw : 1 - (1 - raw) * (1 - raw);
+    const u = b.ease === 'in' ? raw * raw : b.ease === 'even' ? raw : 1 - (1 - raw) * (1 - raw);
     const lerp = (x: number, y: number) => x + (y - x) * u;
     const real = (victim.x - attacker.x) * attacker.facing;
-    const at = (x: ThrowPose['vicX']) => (x === 'start' ? real : x === 'land' ? Math.abs(real) : x);
+    this.grabSide = real < 0 ? -1 : 1;
+    const at = (p: ThrowPose) =>
+      p.vx === 'start' ? real : p.vx === 'land' ? Math.abs(real) : p.toGrab ? p.vx * this.grabSide : p.vx;
     const shown = raw < 0.4 ? a : b;
     const slam = b.ease === 'in' ? raw : 0;
-    // vicY counts from the thrower's feet; a short thrower holds the opponent lower, exactly in their raised hands
+    // vy counts from the thrower's feet; a short thrower holds the opponent lower, exactly in their raised hands
     const reach = (this.spriteAtlas?.getStandHeight?.(attacker.id) ?? 170) / 170;
 
     out.active = true;
     out.attackerSlot = attacker.slot;
     out.victimSlot = victim.slot;
     out.progress = t;
-    out.attPose = shown.att;
-    out.attX = Math.round(lerp(a.attX, b.attX));
-    out.attY = Math.round(lerp(a.attY, b.attY));
-    out.attAngle = 0;
+    out.attCell = shown.att;
+    out.attX = Math.round(lerp(a.x ?? 0, b.x ?? 0));
+    out.attY = Math.round(lerp(a.y ?? 0, b.y ?? 0));
+    out.attFacing = this.throwFacing(attacker.facing, shown.face ?? 1, shown.toGrab ?? false);
+    out.attAngle = lerp(a.turn ?? 0, b.turn ?? 0) * attacker.facing * out.attFacing;
     out.attSqX = 1 + 0.05 * slam;
     out.attSqY = 1 - 0.05 * slam;
     out.vicPose = victimHasArt ? shown.vic : -1;
-    out.vicWorldX = attacker.x + attacker.facing * lerp(at(a.vicX), at(b.vicX));
-    out.vicY = out.attY + lerp(a.vicY, b.vicY) * reach;
+    out.vicWorldX = attacker.x + attacker.facing * lerp(at(a), at(b));
+    const heightOf = (p: ThrowPose) => (p.y ?? 0) + p.vy * reach;
+    out.vicY = lerp(heightOf(a), heightOf(b));
+    out.vicFacing = attacker.facing * (shown.vface ?? 1) === 1 ? -1 : 1;
     out.vicFlat = !victimHasArt && t >= 0.92;
-    out.vicAngle = victimHasArt || out.vicFlat ? 0 : -lerp(a.vicTurn, b.vicTurn);
+    out.vicAngle = victimHasArt
+      ? lerp(a.vturn ?? 0, b.vturn ?? 0) * attacker.facing * out.vicFacing
+      : out.vicFlat
+        ? 0
+        : -lerp(VICTIM_TURN[a.vic], VICTIM_TURN[b.vic]);
     out.vicSqX = 1 - 0.06 * slam;
     out.vicSqY = 1 + 0.06 * slam;
-    out.vicFacing = attacker.facing === 1 ? -1 : 1;
-    out.vicBehind = shown.behind === 1;
-    out.ballScale = 0;
+    out.vicBehind = shown.behind === true;
+    out.bubble = t > 0.95 ? 0 : lerp(a.bubble ?? 0, b.bubble ?? a.bubble ?? 0);
+  }
+
+  /** Magic bubble, rope between hand and opponent, or the fire around a human wheel. */
+  private renderThrowFx(
+    ctx: CanvasRenderingContext2D,
+    attacker: FighterRenderView,
+    tc: ThrowChoreoSample,
+    camX: number,
+    camY: number,
+    groundY: number,
+  ): void {
+    const vx = tc.vicMidX - camX + 320;
+    const vy = groundY - tc.vicMidY + camY;
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    if (tc.bubble > 0.05) {
+      // It pops when the fall begins
+      const popping = tc.progress > 0.8;
+      const frame = vfxAtlas.getFrame('throw_bubble', popping ? (tc.progress > 0.88 ? 7 : 6) : Math.floor(this.presentationTick / 3) % 6);
+      if (frame) {
+        const size = Math.round(118 * tc.bubble);
+        const x = Math.round(tc.vicWorldX - camX + 320);
+        const y = Math.round(groundY - tc.vicY + camY);
+        ctx.drawImage(frame, x - (size >> 1), y - 38 - (size >> 1), size, size);
+      }
+    }
+    if (tc.fx === 'fireWheel') {
+      const frame = vfxAtlas.getFrame('throw_fire_wheel', Math.floor(this.presentationTick / 2));
+      if (frame) {
+        const ax = tc.attMidX - camX + 320;
+        const ay = groundY - tc.attMidY + camY;
+        ctx.translate(Math.round((ax + vx) / 2), Math.round((ay + vy) / 2));
+        ctx.scale(attacker.facing, 1);
+        ctx.drawImage(frame, -62, -62, 124, 124);
+      }
+    } else if (tc.fx === 'rope') {
+      const strand = vfxAtlas.getFrame('throw_rope', 0);
+      const coil = vfxAtlas.getFrame('throw_rope', 2 + (Math.floor(this.presentationTick / 2) % 6));
+      if (strand && coil) {
+        const reach = (this.spriteAtlas?.getStandHeight?.(attacker.id) ?? 170) / 170;
+        const handX = attacker.x + attacker.facing * (tc.attX + (tc.attCell === 2 ? 0 : 29) * tc.attFacing * attacker.facing) - camX + 320;
+        const handY = groundY - tc.attY - (tc.attCell === 2 ? 92 : 58) * reach + camY;
+        const length = Math.min(strand.width, Math.round(Math.hypot(vx - handX, vy - handY)));
+        ctx.save();
+        ctx.translate(handX, handY);
+        ctx.rotate(Math.atan2(vy - handY, vx - handX));
+        if (length > 2) ctx.drawImage(strand, 0, (strand.height >> 1) - 5, length, 10, 0, -3, length, 6);
+        ctx.restore();
+        ctx.translate(vx, vy);
+        ctx.rotate(tc.vicAngle * tc.vicFacing);
+        ctx.drawImage(coil, -26, -26, 52, 52);
+      }
+    }
+    ctx.restore();
   }
 
   /**
@@ -1054,7 +1305,12 @@ export class FightRenderer2D {
 
     for (const [f, thrower] of [[p1, p2], [p2, p1]] as const) {
       const i = f.slot - 1;
-      if (thrower.isThrowExec && thrower.throwImpactApplied && thrower.throwTargetId === i) this.thrown[i] = true;
+      if (thrower.isThrowExec && thrower.throwImpactApplied && thrower.throwTargetId === i) {
+        this.thrown[i] = true;
+        this.fallsAway =
+          Boolean(this.spriteAtlas?.hasFrames?.(thrower.id, 'THROW')) &&
+          getThrowStyle(thrower.throwStyle, thrower.throwMoveId === 'M11' ? 'M11' : 'M5').landsAway === true;
+      }
       if (!THROWN_STATES.has(f.actionState)) this.thrown[i] = false;
     }
 
@@ -1097,6 +1353,7 @@ export class FightRenderer2D {
         this.renderFighter(ctx, att, camX, camY, metrics.groundY, tc);
         this.renderFighter(ctx, vic, camX, camY, metrics.groundY, tc);
       }
+      if (tc.fx || tc.bubble > 0) this.renderThrowFx(ctx, att, tc, camX, camY, metrics.groundY);
     } else {
       if (p1.actionState !== 'IDLE' && p2.actionState === 'IDLE') {
         this.frontSlot = 1;
@@ -1562,7 +1819,9 @@ export class FightRenderer2D {
       isThrowExec: f.state === 'THROW_EXEC',
       throwTargetId: f.throwTargetId,
       throwMoveId: f.currentMoveId === 'M5' || f.currentMoveId === 'M11' ? f.currentMoveId : null,
+      throwStyle: f.state === 'THROW_EXEC' && f.currentMoveId ? getMoveSpec(f.characterId, f.currentMoveId).throwStyle : undefined,
       throwImpactTick: f.throwImpactTick,
+      throwAlpha: f.hitstopTicks > 0 ? 1 : alpha,
       throwImpactApplied: f.throwImpactApplied,
       throwTotalTicks: f.throwSequenceTotalTicks,
       debugBoxes,
@@ -2026,15 +2285,21 @@ export class FightRenderer2D {
       : Math.round(groundY - f.y + camY);
 
     // Throw art: [frame list, cell]
-    let throwKey: 'THROW' | 'THROWN' | null = null;
+    let throwKey: string | null = null;
     let throwCell = 0;
+    let throwCells = 4;
+    let stepBackX = 0;
+    let stepBackY = 0;
+    let stepBackTurn = 0;
     let drawFacing = f.facing;
+    const hasThrownArt = Boolean(this.spriteAtlas?.hasFrames?.(f.id, 'THROWN'));
     const slammed = this.thrown[f.slot - 1];
+    const throwRecovery = Boolean(f.isThrowExec && f.throwImpactApplied) && Boolean(this.spriteAtlas?.hasFrames?.(f.id, 'THROW'));
     let flat = false;
-    const impactTick = f.throwImpactTick ?? 0;
-    if (isThrowAttacker && tc && tc.attPose >= 0) {
-      throwKey = 'THROW';
-      throwCell = tc.attPose;
+    let attCell: AttackerCell | null = null;
+    if (isThrowAttacker && tc && tc.attCell !== null) {
+      attCell = tc.attCell;
+      drawFacing = tc.attFacing;
     } else if (isThrowVictim && tc) {
       drawFacing = tc.vicFacing;
       flat = tc.vicFlat;
@@ -2042,26 +2307,45 @@ export class FightRenderer2D {
         throwKey = 'THROWN';
         throwCell = tc.vicPose;
       }
-    } else if (f.isThrowExec && f.throwImpactApplied && this.spriteAtlas?.hasFrames?.(f.id, 'THROW')) {
+    } else if (throwRecovery) {
       // Stay bent over the opponent for a moment after the slam, then straighten up
-      if ((f.stateTick ?? 0) <= impactTick + 7) throwKey = 'THROW';
-      throwCell = 3;
-    } else if (slammed && !this.spriteAtlas?.hasFrames?.(f.id, 'THROWN')) {
-      flat = true;
-    } else if (slammed) {
+      const since = (f.stateTick ?? 0) - (f.throwImpactTick ?? 0);
+      if (since <= 12) {
+        const style = getThrowStyle(f.throwStyle, f.throwMoveId === 'M11' ? 'M11' : 'M5');
+        // From lying or a headstand they get up through a crouch
+        attCell = since <= 7 ? style.after : typeof style.after === 'number' ? null : 1;
+        if (since <= 7) stepBackTurn = ((style.afterTurn ?? 0) * Math.PI) / 180;
+        stepBackX = (style.afterX ?? 0) * Math.max(0, 1 - since / 8);
+        stepBackY = (style.afterY ?? 0) * Math.max(0, 1 - since / 3);
+        if (attCell !== null) drawFacing = this.throwFacing(f.facing, 1, false);
+      }
+    } else if (slammed && hasThrownArt) {
       throwKey = 'THROWN';
       throwCell = f.hitstopTicks > 0 ? 3 : 1;
       // Bounces away head first, which matches the lying pose that follows
-      if (f.hitstopTicks === 0) drawFacing = f.facing === 1 ? -1 : 1;
+      if (throwCell === 1 || this.fallsAway) drawFacing = f.facing === 1 ? -1 : 1;
+    } else if (slammed) {
+      flat = true;
+    }
+    if (attCell === 'lie' || attCell === 'flip') {
+      throwKey = 'THROWN';
+      throwCell = attCell === 'lie' ? 3 : 2;
+    } else if (typeof attCell === 'number') {
+      throwKey = 'THROW';
+      throwCell = attCell;
+    } else if (attCell) {
+      throwKey = attCell[0];
+      throwCell = attCell[1];
+      throwCells = attCell[2];
     }
 
     let frameCanvas: HTMLCanvasElement | null = null;
     if (this.spriteAtlas) {
       if (throwKey) {
-        frameCanvas = this.spriteAtlas.getFrameCanvas(f.id, throwKey, throwCell, 4, f.useAltColor);
+        frameCanvas = this.spriteAtlas.getFrameCanvas(f.id, throwKey, throwCell, throwCells, f.useAltColor);
       } else if (flat) {
         frameCanvas = this.spriteAtlas.getFrameCanvas(f.id, 'KNOCKDOWN_LIE', 0, 1, f.useAltColor);
-      } else if (f.isThrowExec && f.throwImpactApplied && this.spriteAtlas.hasFrames?.(f.id, 'THROW')) {
+      } else if (throwRecovery) {
         frameCanvas = this.spriteAtlas.getFrameCanvas(f.id, 'IDLE', 0, 4, f.useAltColor);
       } else if (f.isHitFlash && this.spriteAtlas.getFlashFrameCanvas) {
         frameCanvas = this.spriteAtlas.getFlashFrameCanvas(
@@ -2347,9 +2631,15 @@ export class FightRenderer2D {
       bobY = held ? f.y : 0; // the simulator starts the bounce 12px up; the impact itself is on the floor
     }
 
+    if (throwRecovery) {
+      lungeX += Math.round(stepBackX * f.facing * drawFacing);
+      bobY -= Math.round(stepBackY);
+      bodyAngle = stepBackTurn;
+    }
+
     // 若啟用殘影發射，同步儲存變形參數讓 KO_FALL 旋轉與壓扁殘影完全貼合本體
     if (isThrowAttacker && tc) {
-      lungeX = tc.attX;
+      lungeX = tc.attX * f.facing * drawFacing;
       bobY = -tc.attY;
       bodyAngle = tc.attAngle;
       squashX = tc.attSqX;
@@ -2362,7 +2652,7 @@ export class FightRenderer2D {
       squashY = tc.vicSqY;
     }
 
-    if (frameCanvas && isThrowVictim && tc && tc.vicPose >= 0 && tc.progress > 0.84 && this.presentationTick % 2 === 0) {
+    if (frameCanvas && isThrowVictim && tc && tc.vicPose >= 0 && tc.progress > 0.84 && tc.vicPivotY === 42 && this.presentationTick % 2 === 0) {
       this.vfx.spawnAfterimage(frameCanvas, tc.vicWorldX, tc.vicY, drawFacing, f.id, Boolean(f.isExActive), {
         bodyAngle, squashX, squashY, bobY: 0, lungeX: 0,
       });
@@ -2421,12 +2711,25 @@ export class FightRenderer2D {
     ctx.scale(drawFacing, 1);
 
     const isRolling = f.actionState === 'ROLL_FWD' || f.actionState === 'ROLL_BACK';
-    if (isThrowAttacker || (isThrowVictim && !flat)) {
+    if (isThrowAttacker || stepBackTurn !== 0 || (isThrowVictim && !flat)) {
+      let pivotX = 0;
+      let pivotY = 42;
+      if (tc && isThrowAttacker) {
+        pivotX = tc.attPivotX;
+        pivotY = tc.attPivotY;
+      } else if (tc && isThrowVictim) {
+        pivotX = tc.vicPivotX;
+        pivotY = tc.vicPivotY;
+      } else if (frameCanvas) {
+        const mid = this.bodyMiddle(frameCanvas);
+        pivotX = mid[0];
+        pivotY = mid[1];
+      }
       if (lungeX !== 0) ctx.translate(lungeX, 0);
-      ctx.translate(0, -42);
+      ctx.translate(pivotX, -pivotY);
       ctx.scale(squashX, squashY);
       if (bodyAngle !== 0) ctx.rotate(bodyAngle);
-      ctx.translate(0, 42);
+      ctx.translate(-pivotX, pivotY);
     } else if (isRolling) {
       // Pivot cleanly around tucked center-of-mass for smooth 360-deg somersault
       ctx.translate(0, -34);

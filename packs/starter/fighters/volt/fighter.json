@@ -40,7 +40,7 @@
     "M5": {
       "name": "電磁拋投",
       "throwBoxExtension": 37,
-      "throwImpactTick": 24
+      "throwStyle": "bubble"
     },
     "M6": {
       "disabled": false,
@@ -337,7 +337,7 @@
         98
       ],
       "throwBoxExtension": 40,
-      "throwImpactTick": 28
+      "throwStyle": "reap"
     },
     "M12": {
       "name": "絕緣反擊"

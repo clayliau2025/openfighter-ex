@@ -40,7 +40,7 @@
     "M5": {
       "name": "過肩落",
       "throwBoxExtension": 38,
-      "throwImpactTick": 24
+      "throwStyle": "seoi"
     },
     "M6": {
       "disabled": false,
@@ -325,7 +325,7 @@
         98
       ],
       "throwBoxExtension": 40,
-      "throwImpactTick": 28
+      "throwStyle": "spiral"
     },
     "M12": {
       "name": "見切反擊"

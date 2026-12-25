@@ -76,6 +76,22 @@ function checkClipRefs(moves, v, label, warnings) {
   }
 }
 
+/** Style names come from the library itself, so a new style needs no change here. */
+function listThrowStyles() {
+  const code = fs.readFileSync(path.join(ROOT, 'src', 'render', 'throwStyles.ts'), 'utf8');
+  return [...code.slice(code.indexOf('export const THROW_STYLES')).matchAll(/^  (\w+): \{\s*label:/gm)].map((m) => m[1]);
+}
+
+function checkThrowStyles(moves, v, label, errors, warnings) {
+  for (const [mid, mv] of Object.entries(moves ?? {})) {
+    if (mv?.throwStyle === undefined) continue;
+    const styles = listThrowStyles();
+    if (mid !== 'M5' && mid !== 'M11') errors.push(`[${label}] ${mid} 不是摔技，throwStyle 只能用在 M5 和 M11`);
+    else if (!styles.includes(mv.throwStyle)) errors.push(`[${label}] ${mid} 的 throwStyle "${mv.throwStyle}" 不存在。可用：${styles.join('、')}`);
+    else if (!v.frameMap?.THROW) warnings.push(`[${label}] ${mid} 選了摔法 "${mv.throwStyle}"，但角色沒有 THROW 圖（throws.png），會用簡單的摔法代替`);
+  }
+}
+
 function walkPacks(errors, warnings) {
   let checked = 0;
   const load = (file) => {
@@ -122,6 +138,7 @@ function walkPacks(errors, warnings) {
     if (!v) return;
     checkVisuals(c, v, path.relative(ROOT, vPath), errors, warnings);
     checkClipRefs(f.moves, v, label, warnings);
+    checkThrowStyles(f.moves, v, label, errors, warnings);
   });
   each('stage', (c, s, label) => {
     if (!s.name || !s.source?.url || !s.source.sw || !s.source.sh || !s.visualConfig) {

@@ -553,6 +553,7 @@ function createFighterRuntime(
     throwTechTimer: 0,
     throwSequenceTotalTicks: 0,
     throwImpactTick: 0,
+    throwCarryFx: 0,
     throwImpactApplied: false,
     postStunThrowProtectTicks: 0,
     postWakeupThrowProtectTicks: 0,
@@ -1688,6 +1689,7 @@ function stepFighterMotion(
     if (f.throwTechTimer > 0) {
       f.throwTechTimer--;
     }
+    if (!f.throwImpactApplied && f.throwCarryFx) stepThrowCarry(f, opponent);
     if (!f.throwImpactApplied && f.throwTargetId !== null && f.stateTick >= (f.throwImpactTick ?? 14)) {
       f.throwImpactApplied = true;
       applyThrowImpact(world, f, opponent);
@@ -2589,6 +2591,22 @@ function triggerThrowTech(world: FightWorld, a: FighterRuntime, b: FighterRuntim
   world.audioEvents.push({ type: 'throw_tech' });
 }
 
+/** Moves both fighters of a travelling throw by this tick's share. */
+function stepThrowCarry(f: FighterRuntime, opponent: FighterRuntime): void {
+  const carry = getCharacterSpec(f.characterId).moves[f.currentMoveId ?? 'M5']?.throwCarry;
+  if (!carry) return;
+  const total = f.throwCarryFx ?? 0;
+  const done = (tick: number) => {
+    const u = Math.max(0, Math.min(1, (tick / Math.max(1, f.throwImpactTick ?? 1) - carry.from) / (carry.to - carry.from)));
+    return Math.round(total * u);
+  };
+  const step = done(f.stateTick) - done(f.stateTick - 1);
+  for (const who of [f, opponent]) {
+    who.xFx += step;
+    who.x = toPx(who.xFx);
+  }
+}
+
 function applyThrowImpact(world: FightWorld, attacker: FighterRuntime, defender: FighterRuntime): void {
   if (!attacker.currentMoveId) return;
   const spec = getCharacterSpec(attacker.characterId);
@@ -2711,6 +2729,16 @@ function resolveThrows(world: FightWorld, parsers: [MotionParser, MotionParser])
     // Position swap on back throw
     if (move.id === 'M5' && attacker.throwDir !== attacker.facing) {
       attacker.facing = attacker.throwDir;
+    }
+
+    // Travel only as far as the stage allows for both
+    const carry = move.throwCarry;
+    attacker.throwCarryFx = 0;
+    if (carry && (carry.always || (defender.x - attacker.x) * attacker.facing > 0)) {
+      const gap = Math.abs(defender.x - attacker.x);
+      const front = attacker.x + attacker.facing * gap;
+      const room = Math.max(0, attacker.facing === 1 ? STAGE_WIDTH - 24 - front : front - 24);
+      attacker.throwCarryFx = toFx(Math.min(carry.px, Math.floor(room))) * attacker.facing;
     }
 
     // Hold defender locked grounded until choreographed impactTick fires

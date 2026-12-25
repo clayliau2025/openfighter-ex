@@ -40,7 +40,7 @@
     "M5": {
       "name": "借力甩投",
       "throwBoxExtension": 38,
-      "throwImpactTick": 22
+      "throwStyle": "tomoe"
     },
     "M6": {
       "disabled": false,
@@ -340,7 +340,7 @@
         96
       ],
       "throwBoxExtension": 40,
-      "throwImpactTick": 26
+      "throwStyle": "headspin"
     },
     "M12": {
       "name": "閃身反擊"

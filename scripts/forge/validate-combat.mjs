@@ -147,7 +147,7 @@ async function main() {
         setSpacing(sim, 400, 442);
         const startHp = sim.world.fighters[1].hp;
         sim.step([makeInput(createEmptyRawInput, 5, {}, {}, { macroThrow: true }), createEmptyRawInput()]);
-        for (let t = 0; t < 55; t++) sim.stepWithEmptyInputs();
+        for (let t = 0; t < 90; t++) sim.stepWithEmptyInputs();
         if (sim.world.fighters[1].hp >= startHp) {
           charIssues.push('Throw M5 dealt 0 damage at 42px');
         }

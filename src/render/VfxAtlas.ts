@@ -6,8 +6,10 @@
 
 import { getActivePerformanceConfig } from '../config/gameConfig';
 import type { CharacterId } from '../fight/types';
+import { getMoveSpec } from '../fight/frameData';
 import { packRegistry } from '../packs/registry';
 import type { FighterVisualManifest } from '../packs/manifestTypes';
+import { getThrowStyle, throwFxOf } from './throwStyles';
 
 export type VfxClipId = string;
 
@@ -26,6 +28,14 @@ interface VfxClipDef {
 }
 
 const VFX_CELL_OUT_SIZE = 128;
+
+/** Sheets of the throw library, drawn by scripts/forge/draw-throw-fx.py. Loaded only for fighters whose style uses them. */
+const THROW_FX_SHEETS = [
+  { fx: 'bubble', clipId: 'throw_bubble', url: new URL('./throwFx/bubble.png', import.meta.url).href },
+  { fx: 'fireWheel', clipId: 'throw_fire_wheel', url: new URL('./throwFx/fire-wheel.png', import.meta.url).href },
+  { fx: 'rope', clipId: 'throw_rope', url: new URL('./throwFx/rope.png', import.meta.url).href },
+] as const;
+const throwFxOwner = (fx: string): string => `throw:${fx}`;
 
 function loadImage(url: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -47,6 +57,11 @@ export class VfxAtlas {
   private vramBytes = 0;
 
   constructor() {
+    for (const { fx, clipId, url } of THROW_FX_SHEETS) {
+      this.registerFighterVfx(throwFxOwner(fx), [{ id: throwFxOwner(fx), url, cols: 4, rows: 2 }], [
+        { clipId, sheetId: throwFxOwner(fx), cells: [0, 1, 2, 3, 4, 5, 6, 7] },
+      ]);
+    }
     packRegistry.onVisualsRegistered((manifest: FighterVisualManifest) => {
       if (manifest.vfxSheets) {
         this.registerFighterVfx(
@@ -177,9 +192,15 @@ export class VfxAtlas {
   public async ensureFightersLoaded(fighters: readonly CharacterId[]): Promise<void> {
     if (typeof document === 'undefined' || typeof Image === 'undefined') return;
 
+    const owners = new Set<string>(fighters);
+    for (const id of fighters) {
+      for (const move of ['M5', 'M11'] as const) {
+        for (const fx of throwFxOf(getThrowStyle(getMoveSpec(id, move)?.throwStyle, move))) owners.add(throwFxOwner(fx));
+      }
+    }
     const tasks: Promise<void>[] = [];
     for (const [ownerId, dynSheets] of this.dynamicSheets.entries()) {
-      const needed = fighters.includes(ownerId);
+      const needed = owners.has(ownerId);
       for (let i = 0; i < dynSheets.length; i++) {
         if (needed) tasks.push(this.ensureSheetLoaded(dynSheets[i]));
         else this.unloadSheet(dynSheets[i].id);

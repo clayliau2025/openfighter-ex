@@ -40,7 +40,7 @@
     "M5": {
       "name": "鐵臂摔",
       "throwBoxExtension": 41,
-      "throwImpactTick": 24
+      "throwStyle": "highHold"
     },
     "M6": {
       "disabled": false,
@@ -328,7 +328,7 @@
       ],
       "recovery": 30,
       "throwBoxExtension": 44,
-      "throwImpactTick": 30
+      "throwStyle": "suplex"
     },
     "M12": {
       "name": "鐵壁反擊"

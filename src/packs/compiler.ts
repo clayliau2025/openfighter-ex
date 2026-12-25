@@ -22,6 +22,7 @@ import type {
   FighterThemeTokens,
   FighterUiMeta,
 } from './registry';
+import { getThrowStyle, isThrowStyle } from '../render/throwStyles';
 import rawTemplates from './archetypeTemplates.json';
 
 type ArchetypeTemplate = Pick<CharacterSpec, 'mobility' | 'hurtbox' | 'moves' | 'targetCombos'>;
@@ -297,6 +298,12 @@ export function compileFighterManifest(
         id: mid,
       };
       reconcileMoveOverride(existing, moveFields, merged);
+      // A throw style brings its own timing; the pack may still set its own
+      if ((mid === 'M5' || mid === 'M11') && isThrowStyle(merged.throwStyle)) {
+        const style = getThrowStyle(merged.throwStyle, mid);
+        merged.throwImpactTick = moveFields.throwImpactTick ?? style.ticks ?? (mid === 'M11' ? 28 : 24);
+        merged.throwCarry = moveFields.throwCarry ?? style.carry;
+      }
       moves[mid] = merged;
     }
   }
