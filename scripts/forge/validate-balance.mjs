@@ -1,5 +1,6 @@
 import fs from 'node:fs';
-import { createForgeServer, listContent, readGameConfig, readJson } from './lib/packs.mjs';
+import path from 'node:path';
+import { PACKS_DIR, createForgeServer, listContent, readGameConfig, readJson } from './lib/packs.mjs';
 
 const STRICT = process.argv.includes('--strict');
 
@@ -21,7 +22,7 @@ function checkRange(val, [min, max]) {
 }
 
 /** Hard guardrails for a declarative fighter, read from the compiled spec (what the game really uses). */
-function checkPackFighter(id, archetype, manifest, spec, errors, warnings) {
+function checkPackFighter(id, archetype, manifest, spec, overridden, errors, warnings) {
   const tag = `[pack:${id}]`;
   const budget = ARCHETYPE_BUDGETS[archetype];
   if (!budget) return void errors.push(`${tag} unknown archetype ${archetype}`);
@@ -56,7 +57,7 @@ function checkPackFighter(id, archetype, manifest, spec, errors, warnings) {
   for (const mid2 of COMMAND_MOVES) {
     const mv = spec.moves[mid2];
     if (!mv || mv.disabled) continue;
-    const written = manifest.moves?.[mid2] !== undefined;
+    const written = manifest.moves?.[mid2] !== undefined || overridden?.[mid2] !== undefined;
     const report = written ? errors : warnings;
     if (SPECIALS.includes(mid2) && (mv.damage >= 85 || mv.reach >= 120) && (mv.blockAdv > -5 || mv.startup < 11) && mv.kind !== 'DP') {
       report.push(`${tag} ${mid2} 傷害 ${mv.damage}／距離 ${mv.reach} 屬於重招，需 blockAdv<=-5 且 startup>=11（目前 ${mv.blockAdv}／${mv.startup}）`);
@@ -128,6 +129,21 @@ async function main() {
     console.log(`  ✅ Checked ${assistIds.length} assist spec(s) for cooldown & damage caps`);
 
     const active = new Set(readGameConfig().activePacks ?? []);
+    const { applyMoveOverrides, readMoveOverrides } = await srv.ssrLoadModule('/src/features/move-overrides/moveOverrides.ts');
+    const overridden = new Map();
+    for (const packId of active) {
+      const file = path.join(PACKS_DIR, packId, 'move-overrides.json');
+      if (!fs.existsSync(file)) continue;
+      const { fighters, problems } = readMoveOverrides(readJson(file));
+      for (const [id, moves] of fighters) {
+        const spec = packRegistry.getFighterSpec(id);
+        if (!spec) problems.push(`找不到角色 "${id}"`);
+        else problems.push(...applyMoveOverrides(spec, moves).problems);
+        overridden.set(id, { ...overridden.get(id), ...moves });
+      }
+      for (const p of problems) errors.push(`[packs/${packId}/move-overrides.json] ${p}`);
+      console.log(`  ✅ Checked move overrides for ${fighters.size} fighter(s) in ${packId}`);
+    }
     const packFighters = listContent('fighter').filter((c) => active.has(c.packId) && fs.existsSync(c.manifestPath));
     for (const c of packFighters) {
       const entry = packRegistry.getFighter(c.id);
@@ -136,7 +152,7 @@ async function main() {
         continue;
       }
       const manifest = readJson(c.manifestPath);
-      checkPackFighter(c.id, manifest.archetype, manifest, entry.spec, errors, warnings);
+      checkPackFighter(c.id, manifest.archetype, manifest, entry.spec, overridden.get(c.id), errors, warnings);
     }
     if (packFighters.length > 0) console.log(`  ✅ Checked ${packFighters.length} pack fighter(s) against archetype guardrails`);
   } finally {

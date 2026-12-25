@@ -74,6 +74,7 @@ npm run dev
 接著：
 
 - **改招式**：編輯 `packs/my-pack/fighters/mina/fighter.json`。
+- **只微調數值**：用 `move-overrides.json`，不必動角色檔案，見 [docs/MOVE_OVERRIDES.md](docs/MOVE_OVERRIDES.md)。
 - **換成正式圖片**：照 [art-source/README.md](art-source/README.md)，把裡面的 prompt 交給產圖 AI，再用一行指令匯入。
 - **檢查**：`npm run validate:all`。
 - **後悔了**：`npm run forge:undo` 回到上一步。
@@ -142,5 +143,7 @@ npm run deploy
 ## 授權
 
 引擎採 [MIT](LICENSE)；`packs/starter/` 與 `art-source/` 採 [CC0 1.0](packs/starter/LICENSE)，可以自由使用、不必標示出處。入門角色的圖片由 Google Gemini 生成。你自己做的內容屬於你。細節見 [NOTICE.md](NOTICE.md)。
+
+改過引擎、又想拿到新版功能，見 [docs/ENGINE_SYNC.md](docs/ENGINE_SYNC.md)。
 
 想幫忙請看 [CONTRIBUTING.md](CONTRIBUTING.md)。未來方向與類似專案的比較在 [docs/SIMILAR_PROJECTS.md](docs/SIMILAR_PROJECTS.md)。

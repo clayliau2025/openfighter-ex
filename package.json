@@ -31,6 +31,7 @@
     "forge:import-art": "python3 scripts/forge/import-art.py",
     "forge:scrub-exif": "python3 scripts/forge/scrub-exif.py",
     "forge:voice": "node scripts/forge/master-audio.mjs",
+    "sync:engine": "node scripts/forge/sync-engine.mjs",
     "forge:snapshot": "node scripts/forge/undo.mjs --snapshot",
     "forge:undo": "node scripts/forge/undo.mjs --restore",
     "forge:upgrade-pack": "node scripts/forge/upgrade-pack.mjs",

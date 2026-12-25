@@ -33,6 +33,7 @@ import {
   resolveStageAssets,
 } from './resolvePackAssets';
 import { neutralizeMarkup } from './safeText';
+import { applyMoveOverrides, readMoveOverrides } from '../features/move-overrides/moveOverrides';
 
 export interface FighterThemeTokens {
   accent: string;
@@ -162,6 +163,35 @@ class PackRegistry {
 
   constructor() {
     this.loadExternalPacks();
+    this.loadMoveOverrides();
+  }
+
+  /** Runs after every fighter is in, so a pack can also adjust fighters that came from another pack. */
+  private loadMoveOverrides(): void {
+    const modules = import.meta.glob<{ default?: unknown }>('/packs/*/move-overrides.json', { eager: true });
+    for (const packId of GAME_CONFIG.activePacks ?? []) {
+      const file = `/packs/${packId}/move-overrides.json`;
+      const mod = modules[file];
+      if (!mod) continue;
+      for (const problem of this.applyMoveOverridesFile(mod.default ?? mod)) console.warn(`[${file}] ${problem}`);
+    }
+  }
+
+  /** Applies what is valid and returns what is not. */
+  public applyMoveOverridesFile(data: unknown): string[] {
+    const { fighters, problems } = readMoveOverrides(neutralizeMarkup(data));
+    for (const [id, moves] of fighters) {
+      const entry = this.fighters.get(id);
+      if (!entry?.spec) {
+        problems.push(`找不到角色 "${id}"`);
+        continue;
+      }
+      const result = applyMoveOverrides(entry.spec, moves);
+      problems.push(...result.problems);
+      entry.spec = result.spec;
+      registerDynamicCharacterData(id, result.spec);
+    }
+    return problems;
   }
 
   private loadExternalPacks(): void {

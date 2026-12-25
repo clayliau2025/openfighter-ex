@@ -219,6 +219,19 @@ function reconcileMoveOverride(existing: MoveSpec, fields: Partial<MoveSpec>, me
   }
 }
 
+/** Lays the written fields over a move and returns a new one, with the fields that depend on them kept in step. */
+export function mergeMove(mid: MoveId, existing: MoveSpec, fields: Partial<MoveSpec>): MoveSpec {
+  const merged: MoveSpec = { ...deepClone(existing), ...deepClone(fields), id: mid };
+  reconcileMoveOverride(existing, fields, merged);
+  // A throw style brings its own timing; the pack may still set its own
+  if ((mid === 'M5' || mid === 'M11') && isThrowStyle(fields.throwStyle)) {
+    const style = getThrowStyle(fields.throwStyle, mid);
+    merged.throwImpactTick = fields.throwImpactTick ?? style.ticks ?? (mid === 'M11' ? 28 : 24);
+    merged.throwCarry = fields.throwCarry ?? style.carry;
+  }
+  return merged;
+}
+
 export function buildAutoAssistUiMeta(manifest: AssistManifest): AssistUiMeta {
   const theme = buildDefaultTheme('shoto');
   const { spec } = manifest;
@@ -292,19 +305,7 @@ export function compileFighterManifest(
       const { projectileDsl: _p, exOverride: _e, onTickFx: _fx, ...moveFields } = rawOverride;
       const existing = moves[mid];
       if (!existing) continue;
-      const merged: MoveSpec = {
-        ...existing,
-        ...deepClone(moveFields),
-        id: mid,
-      };
-      reconcileMoveOverride(existing, moveFields, merged);
-      // A throw style brings its own timing; the pack may still set its own
-      if ((mid === 'M5' || mid === 'M11') && isThrowStyle(merged.throwStyle)) {
-        const style = getThrowStyle(merged.throwStyle, mid);
-        merged.throwImpactTick = moveFields.throwImpactTick ?? style.ticks ?? (mid === 'M11' ? 28 : 24);
-        merged.throwCarry = moveFields.throwCarry ?? style.carry;
-      }
-      moves[mid] = merged;
+      moves[mid] = mergeMove(mid, existing, moveFields);
     }
   }
 
