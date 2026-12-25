@@ -1,0 +1,174 @@
+{
+  "packSchemaVersion": 1,
+  "id": "nori",
+  "packId": "starter",
+  "spec": {
+    "id": "nori",
+    "name": "海苔",
+    "title": "巡迴急救水獺",
+    "roleSummary": "回復／下段",
+    "crossoverTitle": "河岸總動員",
+    "crossoverBonusDamage": 52,
+    "cooldownTicks": 408,
+    "enterTicks": 6,
+    "exitTicks": 8,
+    "hurtbox": {
+      "w": 36,
+      "h": 52
+    },
+    "moves": [
+      {
+        "id": "nori_0",
+        "slot": 0,
+        "inputHint": "N/↓",
+        "guardLevel": "H",
+        "strength": "heavy",
+        "activeTicks": 12,
+        "recoveryTicks": 18,
+        "hitTicks": [],
+        "hits": [],
+        "chip": 0,
+        "guardDamage": 0,
+        "hitstun": 18,
+        "blockstun": 13,
+        "pushbackHit": 14,
+        "pushbackBlock": 12,
+        "juggle": {
+          "add": 1,
+          "limit": 8
+        },
+        "spawnOffsetX": -30,
+        "spawnOffsetY": 0,
+        "vxPerTick": 0,
+        "name": "貝殼急救包",
+        "kind": "buff",
+        "roleTag": "回復",
+        "startupTicks": 12,
+        "damage": 0,
+        "hitboxLocal": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "onHit": "stand",
+        "healHp": 35,
+        "healGuard": 120,
+        "healRangePx": 220,
+        "calloutText": "撐住！"
+      },
+      {
+        "id": "nori_1",
+        "slot": 1,
+        "inputHint": "→",
+        "guardLevel": "L",
+        "strength": "heavy",
+        "activeTicks": 14,
+        "recoveryTicks": 15,
+        "hitTicks": [
+          1
+        ],
+        "hits": [
+          42
+        ],
+        "chip": 7,
+        "guardDamage": 70,
+        "hitstun": 18,
+        "blockstun": 13,
+        "pushbackHit": 14,
+        "pushbackBlock": 12,
+        "juggle": {
+          "add": 1,
+          "limit": 8
+        },
+        "spawnOffsetX": 4,
+        "spawnOffsetY": 0,
+        "vxPerTick": 7,
+        "name": "溜滑梯",
+        "kind": "melee",
+        "roleTag": "下段",
+        "startupTicks": 12,
+        "damage": 42,
+        "hitboxLocal": {
+          "x": 6,
+          "y": 0,
+          "w": 62,
+          "h": 28
+        },
+        "onHit": "knockdown",
+        "launch": {
+          "vx": 3,
+          "vy": 3.5
+        },
+        "lowProfile": true,
+        "calloutText": "讓一讓！"
+      },
+      {
+        "id": "nori_2",
+        "slot": 2,
+        "inputHint": "←",
+        "guardLevel": "H",
+        "strength": "heavy",
+        "activeTicks": 10,
+        "recoveryTicks": 15,
+        "hitTicks": [
+          1
+        ],
+        "hits": [
+          44
+        ],
+        "chip": 7,
+        "guardDamage": 70,
+        "hitstun": 18,
+        "blockstun": 13,
+        "pushbackHit": 14,
+        "pushbackBlock": 12,
+        "juggle": {
+          "add": 1,
+          "limit": 8
+        },
+        "spawnOffsetX": 30,
+        "spawnOffsetY": 0,
+        "vxPerTick": 0,
+        "name": "彈尾拍擊",
+        "kind": "antiair",
+        "roleTag": "對空",
+        "startupTicks": 8,
+        "damage": 44,
+        "hitboxLocal": {
+          "x": -14,
+          "y": 30,
+          "w": 70,
+          "h": 108
+        },
+        "onHit": "launch",
+        "launch": {
+          "vx": 2,
+          "vy": 6.2
+        },
+        "calloutText": "嘿！"
+      }
+    ]
+  },
+  "uiMeta": {
+    "enName": "NORI",
+    "shortName": "海苔",
+    "emblem": "✚",
+    "color": "#60a5fa",
+    "bg1": "#16365f",
+    "bg2": "#081425",
+    "tierLabel": "PARTNER",
+    "roleBadge": "Support",
+    "slotRoles": [
+      "回復",
+      "下段",
+      "對空"
+    ],
+    "portraitUrl": "./portrait.png"
+  },
+  "visuals": {
+    "sheetUrl": "./sheet.png",
+    "portraitUrl": "./portrait.png",
+    "targetHeight": 108
+  }
+}

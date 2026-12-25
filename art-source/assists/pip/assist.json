@@ -1,0 +1,198 @@
+{
+  "packSchemaVersion": 1,
+  "id": "pip",
+  "packId": "starter",
+  "spec": {
+    "id": "pip",
+    "name": "皮普",
+    "title": "蒸氣茶壺機器人",
+    "roleSummary": "飛行道具",
+    "crossoverTitle": "滿水沸騰",
+    "crossoverBonusDamage": 58,
+    "cooldownTicks": 360,
+    "enterTicks": 6,
+    "exitTicks": 8,
+    "hurtbox": {
+      "w": 40,
+      "h": 54
+    },
+    "moves": [
+      {
+        "id": "pip_0",
+        "slot": 0,
+        "inputHint": "N/↓",
+        "guardLevel": "H",
+        "strength": "heavy",
+        "activeTicks": 10,
+        "recoveryTicks": 20,
+        "hitTicks": [
+          1
+        ],
+        "hits": [
+          48
+        ],
+        "chip": 7,
+        "guardDamage": 70,
+        "hitstun": 18,
+        "blockstun": 13,
+        "pushbackHit": 14,
+        "pushbackBlock": 12,
+        "juggle": {
+          "add": 1,
+          "limit": 8
+        },
+        "spawnOffsetX": -30,
+        "spawnOffsetY": 0,
+        "vxPerTick": 0,
+        "name": "蒸氣彈",
+        "kind": "projectile",
+        "roleTag": "遠程",
+        "startupTicks": 12,
+        "damage": 48,
+        "hitboxLocal": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "onHit": "stand",
+        "calloutText": "嗶！",
+        "projectile": {
+          "count": 1,
+          "fireTicks": [
+            1
+          ],
+          "kind": "pip_shot",
+          "vx": 6.6,
+          "width": 34,
+          "height": 30,
+          "durability": 1,
+          "lifeTicks": 110
+        }
+      },
+      {
+        "id": "pip_1",
+        "slot": 1,
+        "inputHint": "→",
+        "guardLevel": "H",
+        "strength": "heavy",
+        "activeTicks": 18,
+        "recoveryTicks": 20,
+        "hitTicks": [
+          1
+        ],
+        "hits": [
+          54
+        ],
+        "chip": 7,
+        "guardDamage": 70,
+        "hitstun": 18,
+        "blockstun": 13,
+        "pushbackHit": 14,
+        "pushbackBlock": 12,
+        "juggle": {
+          "add": 1,
+          "limit": 8
+        },
+        "spawnOffsetX": -30,
+        "spawnOffsetY": 0,
+        "vxPerTick": 0,
+        "name": "連環小滾泡",
+        "kind": "projectile",
+        "roleTag": "連射",
+        "startupTicks": 14,
+        "damage": 54,
+        "hitboxLocal": {
+          "x": 0,
+          "y": 0,
+          "w": 0,
+          "h": 0
+        },
+        "onHit": "stand",
+        "calloutText": "嗶嗶嗶！",
+        "projectile": {
+          "count": 3,
+          "fireTicks": [
+            1,
+            8,
+            15
+          ],
+          "kind": "pip_shot",
+          "vx": 4.8,
+          "width": 26,
+          "height": 24,
+          "durability": 1,
+          "lifeTicks": 120,
+          "damageEach": 18
+        }
+      },
+      {
+        "id": "pip_2",
+        "slot": 2,
+        "inputHint": "←",
+        "guardLevel": "H",
+        "strength": "heavy",
+        "activeTicks": 10,
+        "recoveryTicks": 15,
+        "hitTicks": [
+          1
+        ],
+        "hits": [
+          46
+        ],
+        "chip": 7,
+        "guardDamage": 70,
+        "hitstun": 18,
+        "blockstun": 13,
+        "pushbackHit": 14,
+        "pushbackBlock": 12,
+        "juggle": {
+          "add": 1,
+          "limit": 8
+        },
+        "spawnOffsetX": 30,
+        "spawnOffsetY": 0,
+        "vxPerTick": 0,
+        "name": "壺蓋噴發",
+        "kind": "antiair",
+        "roleTag": "對空",
+        "startupTicks": 9,
+        "damage": 46,
+        "hitboxLocal": {
+          "x": -20,
+          "y": 30,
+          "w": 78,
+          "h": 124
+        },
+        "onHit": "launch",
+        "launch": {
+          "vx": 2,
+          "vy": 6.2
+        },
+        "calloutText": "嗚——！"
+      }
+    ]
+  },
+  "uiMeta": {
+    "enName": "PIP",
+    "shortName": "皮普",
+    "emblem": "●",
+    "color": "#fb923c",
+    "bg1": "#5a2a10",
+    "bg2": "#1c0d05",
+    "tierLabel": "PARTNER",
+    "roleBadge": "Projectile",
+    "slotRoles": [
+      "遠程",
+      "連射",
+      "對空"
+    ],
+    "portraitUrl": "./portrait.png"
+  },
+  "visuals": {
+    "sheetUrl": "./sheet.png",
+    "portraitUrl": "./portrait.png",
+    "targetHeight": 104,
+    "vfxUrl": "./vfx.png"
+  }
+}

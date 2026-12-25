@@ -353,6 +353,7 @@ class GameApp {
     void stageRenderer2D.ensureStageLoaded(rules.stageId);
     if (rules.p1Assist) assistSpriteAtlas.ensureAssistLoaded(rules.p1Assist);
     if (rules.p2Assist) assistSpriteAtlas.ensureAssistLoaded(rules.p2Assist);
+    void vfxAtlas.ensureAssistsLoaded([rules.p1Assist, rules.p2Assist]);
     this.audio.preloadMatchVoices(rules.p1Char, rules.p2Char);
     this.audio.playStageBgm(rules.stageId, false);
     this.ui.enterBattleUI(this.sim.world);

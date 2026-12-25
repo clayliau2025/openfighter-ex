@@ -5,7 +5,7 @@
  */
 
 import { getActivePerformanceConfig } from '../config/gameConfig';
-import type { CharacterId } from '../fight/types';
+import type { AssistId, CharacterId } from '../fight/types';
 import { packRegistry } from '../packs/registry';
 import type { FighterVisualManifest } from '../packs/manifestTypes';
 
@@ -42,6 +42,7 @@ export class VfxAtlas {
   private readonly loadedSheetIds = new Set<string>();
   private readonly inFlightSheets = new Map<string, Promise<void>>();
   private readonly dynamicSheets = new Map<string, VfxSheetDef[]>();
+  private readonly assistSheets = new Map<AssistId, VfxSheetDef>();
   private readonly dynamicClips = new Map<string, VfxClipDef>();
   private isReady = false;
   private vramBytes = 0;
@@ -59,6 +60,32 @@ export class VfxAtlas {
     packRegistry.onVisualsUnregistered((id: CharacterId) => {
       this.unregisterFighterVfx(id);
     });
+    packRegistry.onAssistVisualsRegistered((id, manifest) => {
+      const url = manifest.visuals?.vfxUrl;
+      if (!url) return;
+      const sheetId = `assist:${id}`;
+      this.assistSheets.set(id, { id: sheetId, url, cols: 4, rows: 2 });
+      this.dynamicClips.set(`${id}_shot`, { sheetId, cells: [0, 1, 2, 3, 4, 5, 6, 7] });
+    });
+    packRegistry.onAssistVisualsUnregistered((id) => {
+      const sheet = this.assistSheets.get(id);
+      if (!sheet) return;
+      this.unloadSheet(sheet.id);
+      this.dynamicClips.delete(`${id}_shot`);
+      this.assistSheets.delete(id);
+    });
+  }
+
+  /** Loads the shots of the partners in this match and frees the others. */
+  public async ensureAssistsLoaded(assists: ReadonlyArray<AssistId | null | undefined>): Promise<void> {
+    if (typeof document === 'undefined' || typeof Image === 'undefined') return;
+    const tasks: Promise<void>[] = [];
+    for (const [id, sheet] of this.assistSheets) {
+      if (assists.includes(id)) tasks.push(this.ensureSheetLoaded(sheet));
+      else this.unloadSheet(sheet.id);
+    }
+    this.recomputeVramBytes();
+    await Promise.all(tasks);
   }
 
   public registerFighterVfx(

@@ -296,5 +296,7 @@ export interface AssistManifest {
     sheetUrl: string;
     portraitUrl?: string;
     targetHeight?: number;
+    /** 4x2 flight loop for the partner's shots. Moves use it with `projectile.kind: "<id>_shot"`. */
+    vfxUrl?: string;
   };
 }

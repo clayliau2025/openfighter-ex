@@ -13,7 +13,7 @@ This repository is powered by **OpenFighter EX** (48Hz deterministic 2.5D pixel 
 - Offline HTML reports: `npm run report:fighter <id>`, `npm run report:stage <id>`, `npm run report:roster`
 - Scaffold new fighter / stage / assist (playable at once, with temporary art): `npm run forge:new-fighter`, `npm run forge:new-stage`, `npm run forge:new-assist`
 - Pack & QA sprite/VFX sheet: `npm run forge:pack-sheet`
-- Character art prompts & raw art: `art-source/` (image agents start at `art-source/GEMINI.md`); check and install with `npm run forge:import-art -- --fighter <id> [--pack <packId>]`
+- Character art prompts & raw art: `art-source/` (image agents start at `art-source/GEMINI.md`); check and install with `npm run forge:import-art -- --fighter <id> [--pack <packId>]`. Partners: `art-source/assists/GEMINI.md` and `--assist <id>`
 - Strip photo EXIF metadata: `npm run forge:scrub-exif`
 - Voice synthesis / mastering: `npm run forge:voice`
 - Concept art, marketing posters & gameplay short: `npm run forge:concept`, `npm run forge:marketing`

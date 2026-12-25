@@ -52,7 +52,7 @@ export function resolveAssistAssets(m: AssistManifest, baseDir: string): AssistM
   return {
     ...m,
     visuals: m.visuals
-      ? { ...m.visuals, sheetUrl: resolvePackUrl(baseDir, m.visuals.sheetUrl), portraitUrl: opt(baseDir, m.visuals.portraitUrl) }
+      ? { ...m.visuals, sheetUrl: resolvePackUrl(baseDir, m.visuals.sheetUrl), portraitUrl: opt(baseDir, m.visuals.portraitUrl), vfxUrl: opt(baseDir, m.visuals.vfxUrl) }
       : undefined,
     uiMeta: m.uiMeta
       ? { ...m.uiMeta, portraitUrl: m.uiMeta.portraitUrl ? resolvePackUrl(baseDir, m.uiMeta.portraitUrl) : '' }

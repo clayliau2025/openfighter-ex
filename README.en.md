@@ -133,7 +133,7 @@ A pack with only JSON and images cannot run code. If it contains `behavior.ts`, 
 | :-- | :-- |
 | `src/` | Engine |
 | `packs/` | Fighters, stages and assists |
-| `art-source/` | Character briefs, image prompts and raw art |
+| `art-source/` | Fighter and partner briefs, image prompts and raw art |
 | `scripts/forge/` | Creation and checking tools |
 | `.agents/skills/` | Workflows for AI tools |
 
