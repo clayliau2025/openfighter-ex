@@ -311,6 +311,8 @@ describe('knockdown and throws', () => {
       const [p1, p2] = sim.world.fighters;
       sim.step([macro({ macroThrow: true }, dir), makeInput()]);
       runUntil(sim, () => p1.state === 'THROW_EXEC', `grab ${dir}`, 10);
+      const spark = sim.world.vfxEvents.find((e) => e.type === 'hit_spark');
+      expect(spark && 'x' in spark ? Math.sign(spark.x - p1.x) : 0, `grab spark side ${dir}`).toBe(p1.facing);
       runUntil(sim, () => p2.hp < p2.maxHp, `slam ${dir}`, 40);
       expect(Math.sign(p2.x - p1.x), `side after ${dir}`).toBe(dir === 6 ? 1 : -1);
       expect(p2.facing).toBe(dir === 6 ? -1 : 1);

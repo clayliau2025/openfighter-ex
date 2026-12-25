@@ -209,8 +209,8 @@ const THROW_POSES: Record<'M5' | 'M11', readonly ThrowPose[]> = {
     { t: 0, att: 0, attX: 0, attY: 0, vic: 0, vicX: 'start', vicY: 0, vicTurn: 0, behind: 0, ease: 'out' },
     { t: 0.16, att: 0, attX: 2, attY: 0, vic: 0, vicX: 24, vicY: 2, vicTurn: 0.1, behind: 0, ease: 'out' },
     { t: 0.36, att: 1, attX: 4, attY: 0, vic: 1, vicX: 14, vicY: 10, vicTurn: 1.2, behind: 0, ease: 'out' },
-    { t: 0.6, att: 2, attX: 6, attY: 26, vic: 2, vicX: 8, vicY: 92, vicTurn: 3.1, behind: 0, ease: 'out' },
-    { t: 0.8, att: 2, attX: 8, attY: 34, vic: 2, vicX: 9, vicY: 101, vicTurn: 3.1, behind: 0, ease: 'out' },
+    { t: 0.6, att: 2, attX: 6, attY: 26, vic: 2, vicX: 8, vicY: 86, vicTurn: 3.1, behind: 0, ease: 'out' },
+    { t: 0.8, att: 2, attX: 8, attY: 34, vic: 2, vicX: 9, vicY: 88, vicTurn: 3.1, behind: 0, ease: 'out' },
     { t: 1, att: 3, attX: 10, attY: 0, vic: 3, vicX: 'land', vicY: 0, vicTurn: 3.1, behind: 0, ease: 'in' },
   ],
 };
@@ -927,7 +927,7 @@ export class FightRenderer2D {
     const at = (x: ThrowPose['vicX']) => (x === 'start' ? real : x === 'land' ? Math.abs(real) : x);
     const shown = raw < 0.4 ? a : b;
     const slam = b.ease === 'in' ? raw : 0;
-    // A short thrower holds the opponent lower, exactly in their raised hands
+    // vicY counts from the thrower's feet; a short thrower holds the opponent lower, exactly in their raised hands
     const reach = (this.spriteAtlas?.getStandHeight?.(attacker.id) ?? 170) / 170;
 
     out.active = true;
@@ -942,7 +942,7 @@ export class FightRenderer2D {
     out.attSqY = 1 - 0.05 * slam;
     out.vicPose = victimHasArt ? shown.vic : -1;
     out.vicWorldX = attacker.x + attacker.facing * lerp(at(a.vicX), at(b.vicX));
-    out.vicY = lerp(a.vicY, b.vicY) * reach;
+    out.vicY = out.attY + lerp(a.vicY, b.vicY) * reach;
     out.vicFlat = !victimHasArt && t >= 0.92;
     out.vicAngle = victimHasArt || out.vicFlat ? 0 : -lerp(a.vicTurn, b.vicTurn);
     out.vicSqX = 1 - 0.06 * slam;

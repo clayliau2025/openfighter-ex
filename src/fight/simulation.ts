@@ -2726,7 +2726,8 @@ function resolveThrows(world: FightWorld, parsers: [MotionParser, MotionParser])
       level: 1,
       strength: 'light',
       facing: attacker.facing,
-      x: Math.round((attacker.x + defender.x) / 2),
+      // A back throw pulls the opponent to the other side, so measure from where they are held
+      x: Math.round(attacker.x + (attacker.facing * Math.abs(defender.x - attacker.x)) / 2),
       y: 44,
       characterId: attacker.characterId,
     });
