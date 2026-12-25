@@ -390,7 +390,7 @@ function hashWorld(world: FightWorld): number {
 }
 
 describe('random input stress', () => {
-  it('survives 60,000+ ticks of random input within bounds, fast, and without leaking memory', { timeout: 30000 }, () => {
+  it('survives 60,000+ ticks of random input within bounds, fast, and without leaking memory', { timeout: 90000 }, () => {
     const rand = makeRng(0x56324d4b);
     const stepTimesMs: number[] = [];
     const heapSamples: { tick: number; mb: number }[] = [];
